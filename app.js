@@ -129,9 +129,35 @@ function statusText(status) {
 }
 
 function renderConnectionTimeline() {
-  const items = greetings.slice().sort(function (first, second) {
+  const ordered = greetings.slice().sort(function (first, second) {
     return new Date(second.created_at) - new Date(first.created_at);
-  }).slice(0, 3);
+  });
+  let items = ordered.map(function (greeting) {
+    return { kind: "greeting", createdAt: greeting.created_at, greeting: greeting };
+  });
+
+  if (member.role === "student") {
+    const broadcasts = new Map();
+    items = [];
+    ordered.forEach(function (greeting) {
+      if (greeting.recipient !== "All family members" || !greeting.broadcast_id) {
+        items.push({ kind: "greeting", createdAt: greeting.created_at, greeting: greeting });
+        return;
+      }
+
+      let broadcast = broadcasts.get(greeting.broadcast_id);
+      if (!broadcast) {
+        broadcast = { kind: "broadcast", createdAt: greeting.created_at, greetings: [] };
+        broadcasts.set(greeting.broadcast_id, broadcast);
+        items.push(broadcast);
+      }
+      broadcast.greetings.push(greeting);
+    });
+    items.sort(function (first, second) {
+      return new Date(second.createdAt) - new Date(first.createdAt);
+    });
+  }
+  items = items.slice(0, 3);
 
   if (items.length === 0) {
     const emptyMessage = member.role === "parent"
@@ -141,7 +167,46 @@ function renderConnectionTimeline() {
     return;
   }
 
-  exchangeList.innerHTML = items.map(function (greeting) {
+  exchangeList.innerHTML = items.map(function (item) {
+    if (item.kind === "broadcast") {
+      const greeting = item.greetings[0];
+      const replies = item.greetings.map(function (reply) {
+        const relative = familyMembers.find(function (person) {
+          return person.user_id === reply.recipient_user_id;
+        });
+        if (!relative) {
+          if (reply.status === "blessed") {
+            return "<li><strong>Earlier family blessing:</strong> " + escapeHTML(reply.blessing) + "</li>";
+          }
+          if (reply.status === "accepted") {
+            return "<li>A family member accepted your greeting. A blessing is on the way.</li>";
+          }
+          return "<li>Waiting for a family member to respond.</li>";
+        }
+
+        const relativeLabel = relative.relationship + " " + relative.display_name;
+        if (reply.status === "blessed") {
+          return "<li><strong>" + escapeHTML(relativeLabel) + " has blessed you with:</strong> " +
+            escapeHTML(reply.blessing) + "</li>";
+        }
+        if (reply.status === "accepted") {
+          return "<li><strong>" + escapeHTML(relativeLabel) + "</strong> accepted your greeting; a blessing is on the way.</li>";
+        }
+        return "<li>Waiting for <strong>" + escapeHTML(relativeLabel) + "</strong> to reply.</li>";
+      }).join("");
+
+      return '<article class="exchange-item broadcast-exchange-item">' +
+        '<div class="exchange-meta">' +
+          '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">♡</span>Your greeting · to All family members</span>' +
+          '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
+        "</div>" +
+        '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
+        '<p class="broadcast-replies-heading"><strong>Replies so far</strong></p>' +
+        '<ul class="broadcast-replies">' + replies + "</ul>" +
+      "</article>";
+    }
+
+    const greeting = item.greeting;
     const isBlessed = greeting.status === "blessed";
     const sender = member.role === "parent"
       ? "From " + getSenderName(greeting)
@@ -259,7 +324,7 @@ async function fetchWorkspaceData() {
       .eq("family_id", member.family_id),
     supabaseClient
       .from("greetings")
-      .select("id,family_id,sender_id,recipient,greeting,status,blessing,created_at,accepted_at,blessed_at")
+      .select("id,family_id,sender_id,recipient,recipient_user_id,broadcast_id,greeting,status,blessing,created_at,accepted_at,blessed_at")
       .eq("family_id", member.family_id)
       .order("created_at", { ascending: false }),
   ]);

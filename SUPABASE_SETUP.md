@@ -14,7 +14,7 @@ Create a project in Supabase and wait until its database is ready. Keep the proj
 
 Keep the `private` database schema out of the Data API's exposed schemas. The browser calls small functions in `public`; those functions call the protected routines in `private`.
 
-Students can read all greetings in their family. A parent or guardian can read, accept, and bless greetings addressed to their selected relation: **Mummy, Papa, Uncle, Aunt, or Guardian**. A greeting addressed to **All family members** is visible and answerable by every connected relative. Sending, accepting, and blessing use database functions that enforce these rules.
+Students can read all greetings in their family. A parent or guardian can read, accept, and bless greetings addressed to their selected relation: **Mummy, Papa, Uncle, Aunt, or Guardian**. A greeting addressed to **All family members** gives each connected relative their own response, so each can accept it and send an individual blessing. Sending, accepting, and blessing use database functions that enforce these rules.
 
 ## 3. Add the public project settings
 
@@ -51,6 +51,6 @@ Publish the updated `index.html`, `styles.css`, `app.js`, `supabase-config.js`, 
 4. Copy the 32-character code and send it to one relative using a channel you already use.
 5. On that relative's device, sign in with their own email, choose **I'm a parent or guardian**, select their relation, enter their name and the invite code.
 6. To connect another relative, the student creates a fresh code and repeats the join steps. Each code can be used once; creating a fresh code invalidates any older unused code.
-7. Send a greeting to a connected relation from the student device. Only family members who joined with that relation can see and answer it. Choosing **All family members** lets every connected relative see and answer it; the first relative to accept and bless that shared greeting completes the exchange.
+7. Send a greeting to a connected relation from the student device. Only family members who joined with that relation can see and answer it. Choosing **All family members** creates an individual response for each connected relative. The student sees each relative's acceptance and blessing together under that broadcast greeting.
 
 An invite code expires after seven days. A signed-in account can belong to one family in this first version. Greetings update on the other device while the app is open; there are no push notifications yet. A greeting to a relation with no connected member cannot be sent.
