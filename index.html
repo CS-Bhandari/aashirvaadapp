@@ -57,7 +57,7 @@
           <div class="setup-options">
             <form id="create-family-form" class="setup-option">
               <h2>I’m the student</h2>
-              <p>Create a family connection and share its one-time invite code with your parent or guardian.</p>
+              <p>Create your family and share a one-time invite code with each relative you want to connect.</p>
               <label class="field-label" for="student-name">Your name</label>
               <input id="student-name" name="displayName" type="text" maxlength="60" autocomplete="name" required placeholder="Your name" />
               <button class="primary-button" type="submit">Create family invite</button>
@@ -65,7 +65,16 @@
 
             <form id="join-family-form" class="setup-option">
               <h2>I’m a parent or guardian</h2>
-              <p>Enter the invite code your child shared with you.</p>
+              <p>Choose your relation and enter the invite code shared with you.</p>
+              <label class="field-label" for="parent-relationship">Your relation to the student</label>
+              <select id="parent-relationship" name="relationship" required>
+                <option value="" selected disabled>Choose your relation</option>
+                <option value="Mummy">Mummy</option>
+                <option value="Papa">Papa</option>
+                <option value="Uncle">Uncle</option>
+                <option value="Aunt">Aunt</option>
+                <option value="Guardian">Guardian</option>
+              </select>
               <label class="field-label" for="parent-name">Your name</label>
               <input id="parent-name" name="displayName" type="text" maxlength="60" autocomplete="name" required placeholder="Your name" />
               <label class="field-label second-label" for="invite-code">Invite code</label>
@@ -79,8 +88,8 @@
         <section id="app-view" aria-live="polite" hidden>
           <div class="invite-banner" id="invite-banner" hidden>
             <div>
-              <strong>Invite your parent or guardian</strong>
-              <p id="invite-help">Share this code with them. It can be used once and expires in 7 days.</p>
+              <strong>Invite another family member</strong>
+              <p id="invite-help">Create a fresh one-time code for each person. Codes expire in 7 days.</p>
             </div>
             <div class="invite-actions">
               <code id="invite-code-display">Create a code to begin</code>
@@ -101,10 +110,11 @@
                 <form id="greeting-form" class="message-form">
                   <label class="field-label" for="recipient">Who would you like to greet?</label>
                   <select id="recipient" name="recipient">
-                    <option value="Maa &amp; Papa">Maa &amp; Papa</option>
-                    <option value="Maa">Maa</option>
+                    <option value="Mummy">Mummy</option>
                     <option value="Papa">Papa</option>
-                    <option value="My guardian">My guardian</option>
+                    <option value="Uncle">Uncle</option>
+                    <option value="Aunt">Aunt</option>
+                    <option value="Guardian">Guardian</option>
                   </select>
 
                   <div class="field-heading">

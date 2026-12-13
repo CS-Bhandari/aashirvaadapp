@@ -1,0 +1,56 @@
+# Connect Aashirvaad to Supabase
+
+This app is still hosted as a static GitHub Pages site. Supabase supplies the shared database and account service that let two different devices exchange greetings.
+
+## 1. Create a Supabase project
+
+Create a project in Supabase and wait until its database is ready. Keep the project dashboard open.
+
+## 2. Create the tables and security rules
+
+1. Open the Supabase **SQL Editor** and create a new query.
+2. Copy all the contents of `supabase/schema.sql` into the query.
+3. Run it. On an existing project, this updated script adds relation-based routing and access rules without deleting family members or greetings. Existing parent accounts are assigned **Guardian**; newly joining relatives choose their own relation.
+
+Keep the `private` database schema out of the Data API's exposed schemas. The browser calls small functions in `public`; those functions call the protected routines in `private`.
+
+Students can read all greetings in their family. A parent or guardian can read, accept, and bless only greetings addressed to their selected relation: **Mummy, Papa, Uncle, Aunt, or Guardian**. Sending, accepting, and blessing use database functions that enforce these rules.
+
+## 3. Add the public project settings
+
+In the Supabase dashboard, find the **Project URL** and the **Publishable key** (in the project connection panel or API keys settings). Put those values in `supabase-config.js`:
+
+```js
+window.AASHIRVAAD_CONFIG = {
+  supabaseUrl: "https://your-project-ref.supabase.co",
+  supabasePublishableKey: "sb_publishable_your-key",
+};
+```
+
+Older projects may show an `anon` key instead of a publishable key; that legacy public key also works. The browser key is public and relies on the database security policies. **Never use a secret or service-role key in `supabase-config.js`.**
+
+## 4. Allow the GitHub Pages sign-in return address
+
+In Supabase **Authentication → URL Configuration**, set the Site URL and add this exact redirect URL:
+
+```text
+https://cs-bhandari.github.io/aashirvaadapp/
+```
+
+If you will also test with a local web server, add that exact local address to the redirect allow list too. The app emails a magic sign-in link and returns the signed-in person to the page where they started.
+
+## 5. Publish the updated frontend
+
+Publish the updated `index.html`, `styles.css`, `app.js`, `supabase-config.js`, `supabase/schema.sql`, and this setup guide to the GitHub repository used by GitHub Pages. The files in this workspace are not currently connected to that GitHub repository, so copy or commit the changes to the repository before the published site can use them.
+
+## 6. Try it with two accounts
+
+1. Open the published app and enter the student's email address.
+2. Open the email sign-in link on that same device.
+3. Choose **I'm the student**, enter a name, and create the family invite.
+4. Copy the 32-character code and send it to one relative using a channel you already use.
+5. On that relative's device, sign in with their own email, choose **I'm a parent or guardian**, select their relation, enter their name and the invite code.
+6. To connect another relative, the student creates a fresh code and repeats the join steps. Each code can be used once; creating a fresh code invalidates any older unused code.
+7. Send a greeting to a connected relation from the student device. Only family members who joined with that relation can see and answer it.
+
+An invite code expires after seven days. A signed-in account can belong to one family in this first version. Greetings update on the other device while the app is open; there are no push notifications yet. A greeting to a relation with no connected member cannot be sent.

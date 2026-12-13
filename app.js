@@ -83,7 +83,7 @@ function formatTime(timestamp) {
 function parentNames() {
   return familyMembers
     .filter(function (person) { return person.role === "parent"; })
-    .map(function (person) { return person.display_name; });
+    .map(function (person) { return person.display_name + " (" + person.relationship + ")"; });
 }
 
 function studentName() {
@@ -108,7 +108,8 @@ function updateConnectionName() {
       : studentName() + " · parent not connected yet";
   }
 
-  inviteBanner.hidden = member.role !== "student" || parents.length > 0;
+  // Students can invite additional relatives after the first person joins.
+  inviteBanner.hidden = member.role !== "student";
 }
 
 function pendingCount() {
@@ -142,7 +143,9 @@ function renderConnectionTimeline() {
 
   exchangeList.innerHTML = items.map(function (greeting) {
     const isBlessed = greeting.status === "blessed";
-    const sender = member.role === "parent" ? "From " + getSenderName(greeting) : "Your greeting";
+    const sender = member.role === "parent"
+      ? "From " + getSenderName(greeting)
+      : "Your greeting · to " + greeting.recipient;
     const statusClass = isBlessed ? "blessed" : "";
     const blessing = isBlessed
       ? '<div class="blessing-preview">' + escapeHTML(greeting.blessing) + "</div>"
@@ -252,7 +255,7 @@ async function fetchWorkspaceData() {
   const results = await Promise.all([
     supabaseClient
       .from("family_members")
-      .select("family_id,user_id,role,display_name,created_at")
+      .select("family_id,user_id,role,display_name,relationship,created_at")
       .eq("family_id", member.family_id),
     supabaseClient
       .from("greetings")
@@ -300,7 +303,11 @@ function startRealtime() {
       schema: "public",
       table: "family_members",
       filter: familyFilter,
-    }, refreshWorkspaceData)
+    }, function () {
+      // A used one-time code should not remain displayed after a relative joins.
+      inviteCode = "";
+      refreshWorkspaceData();
+    })
     .subscribe(function (status) {
       if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
         showAppMessage("Live updates are unavailable right now. Refresh this page to check for new greetings.", true);
@@ -341,7 +348,7 @@ async function routeForSession(activeSession) {
 
   const result = await supabaseClient
     .from("family_members")
-    .select("family_id,user_id,role,display_name")
+    .select("family_id,user_id,role,display_name,relationship")
     .eq("user_id", session.user.id)
     .maybeSingle();
 
@@ -462,7 +469,7 @@ document.querySelector("#create-family-form").addEventListener("submit", async f
   const row = Array.isArray(result.data) ? result.data[0] : result.data;
   inviteCode = row ? row.invite_code : "";
   await routeForSession(session);
-  showToast("Your family connection is ready. Share the invite code with your parent or guardian.");
+  showToast("Your family connection is ready. Share the invite code with a relative.");
 });
 
 document.querySelector("#join-family-form").addEventListener("submit", async function (event) {
@@ -477,6 +484,7 @@ document.querySelector("#join-family-form").addEventListener("submit", async fun
   const result = await supabaseClient.rpc("redeem_family_invite", {
     p_invite_code: form.elements.inviteCode.value.trim(),
     p_display_name: form.elements.displayName.value.trim(),
+    p_relationship: form.elements.relationship.value,
   });
   button.disabled = false;
 
@@ -505,7 +513,7 @@ createInviteButton.addEventListener("click", async function () {
 
   inviteCode = result.data;
   render();
-  showToast("Invite code created. Share it with your parent or guardian.");
+  showToast("Invite code created. Share it with one relative.");
 });
 
 copyInviteButton.addEventListener("click", async function () {
@@ -533,6 +541,7 @@ document.querySelector("#greeting-form").addEventListener("submit", async functi
   if (!supabaseClient) return;
 
   const greeting = greetingField.value.trim();
+  const recipient = document.querySelector("#recipient").value;
   if (!greeting) {
     showToast("Write a few words before sending your greeting.");
     greetingField.focus();
@@ -542,7 +551,7 @@ document.querySelector("#greeting-form").addEventListener("submit", async functi
   const button = event.currentTarget.querySelector("button[type=submit]");
   button.disabled = true;
   const result = await supabaseClient.rpc("send_greeting", {
-    p_recipient: document.querySelector("#recipient").value,
+    p_recipient: recipient,
     p_greeting: greeting,
   });
   button.disabled = false;
@@ -555,7 +564,7 @@ document.querySelector("#greeting-form").addEventListener("submit", async functi
   greetingField.value = "";
   greetingCount.textContent = "0 / 240";
   await refreshWorkspaceData();
-  showToast("Your greeting has been sent to your family.");
+  showToast("Your greeting has been sent to " + recipient + ".");
 });
 
 inboxList.addEventListener("click", async function (event) {

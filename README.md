@@ -1,25 +1,18 @@
-# Aashirvaad — frontend prototype
+# Aashirvaad
 
-A small, interactive prototype for sending a daily greeting home and receiving a blessing in return. It uses plain HTML, CSS, and JavaScript, with no packages or build step.
+A small web app for sending a family greeting and receiving a blessing in return. The frontend is plain HTML, CSS, and JavaScript. Supabase provides sign-in, a shared database, access rules, and live updates while the app is open.
 
-## Open it
+## Run it
 
-Open `index.html` in a browser. If you use VS Code, you can also open the folder with Live Server.
+Open `index.html` in a browser to view the page. To use accounts and family messages, first complete the steps in [SUPABASE_SETUP.md](SUPABASE_SETUP.md).
 
-## Try the exchange
+## Main files
 
-1. The Student view starts with a sample greeting. You can send it as-is or edit it first.
-2. Switch to Parent to accept the greeting.
-3. Choose a suggested blessing or write your own, then send it.
-4. Switch back to Student to see the reply in the connection card.
-5. Choose **Reset demo** in the footer to start over.
+- `index.html` contains the screens and form controls.
+- `styles.css` contains the layout and accessible, larger controls.
+- `app.js` handles sign-in, family invitations, and the greeting exchange.
+- `supabase-config.js` contains the public project URL and publishable key.
+- `supabase/schema.sql` creates or updates the database tables, relationship-based access policies, and write functions.
+- `SUPABASE_SETUP.md` explains how to connect a Supabase project and publish the updated page.
 
-The two role buttons are a demo shortcut for using one device. Messages are saved in this browser with `localStorage`; they are not sent to another person or device.
-
-## Where things live
-
-- `index.html` contains the page content and controls.
-- `styles.css` contains the colors, layout, and responsive styles.
-- `app.js` handles switching roles and the greeting → accept → blessing flow.
-
-This is a frontend-only prototype. A real app would need accounts and a backend so family members on different devices can receive each other’s messages.
+The project URL and publishable key are visible in the browser by design. Never place a Supabase secret or service-role key in this frontend.
