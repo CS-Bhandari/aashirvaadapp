@@ -43,7 +43,7 @@ If you will also test with a local web server, add that exact local address to t
 
 ## 5. Publish the updated frontend
 
-Publish the updated `index.html`, `styles.css`, `app.js`, `supabase-config.js`, `supabase/schema.sql`, the migration file, and this setup guide to the GitHub repository used by GitHub Pages. Apply the migration to an existing Supabase project before publishing the frontend, so the new fields are available when the page loads. The files in this workspace are not currently connected to that GitHub repository, so copy or commit the changes to the repository before the published site can use them.
+Publish the updated `index.html`, `styles.css`, `app.js`, both SVG files in `assets/`, `supabase-config.js`, `supabase/schema.sql`, the migration file, and this setup guide to the GitHub repository used by GitHub Pages. Apply the migration to an existing Supabase project before publishing the frontend, so the new fields are available when the page loads. The files in this workspace are not currently connected to that GitHub repository, so copy or commit the changes to the repository before the published site can use them.
 
 ## 6. Try it with two accounts
 

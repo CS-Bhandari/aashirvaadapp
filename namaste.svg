@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 112">
+  <style>
+    @keyframes gentle-bow {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(5deg) translateY(1px); }
+      62% { transform: rotate(2deg); }
+    }
+    .person { transform-box: fill-box; transform-origin: center bottom; animation: gentle-bow 1.4s ease-in-out 1 both; }
+    @media (prefers-reduced-motion: reduce) { .person { animation: none; } }
+  </style>
+  <ellipse cx="60" cy="101" rx="34" ry="6" fill="#e8eee5" />
+  <g class="person" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M49 22a11 11 0 1 0 22 0a11 11 0 1 0-22 0" fill="#d9a27e" />
+    <path d="M49 20q1-13 12-12q9 1 10 10q-5-5-11-5q-5 5-11 7" fill="#344b3b" />
+    <path d="M54 34h12l4 7q12 3 15 14l5 26q-27 12-60 0l5-26q3-11 15-14z" fill="#47784c" />
+    <path d="M47 45q8 1 13 15M73 45q-8 1-13 15" fill="none" stroke="#d9a27e" stroke-width="7" />
+    <path d="M60 62q-9-8-8-16l3-7q3-2 5 3q2-6 5-4l1 7q5-2 6 2q1 7-12 15" fill="#f1c5a2" stroke="#9b6247" stroke-width="1.5" />
+    <path d="M60 43v16" fill="none" stroke="#c48d6e" stroke-width="1.5" />
+    <path d="M42 84l-5 11m41-11l5 11" fill="none" stroke="#36543c" stroke-width="7" />
+    <path d="M32 96h12m32 0h12" fill="none" stroke="#36543c" stroke-width="6" />
+  </g>
+</svg>
