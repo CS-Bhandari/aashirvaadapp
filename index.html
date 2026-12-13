@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f5f0" />
+    <meta name="description" content="A daily greeting and a blessing in return, wherever family is." />
+    <title>Aashirvaad — Greetings that bring us closer</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#top">Aashirvaad<span aria-hidden="true">.</span></a>
+        <p class="topbar-note">A greeting, and a blessing in return</p>
+
+        <div class="role-switch" role="group" aria-label="Choose demo view">
+          <button class="role-button is-active" type="button" data-role="student" aria-pressed="true">Student</button>
+          <button class="role-button" type="button" data-role="parent" aria-pressed="false">
+            Parent <span class="inbox-count" id="inbox-count" aria-label="Pending greetings">1</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="top">
+        <section class="workspace" aria-live="polite">
+          <div class="primary-column">
+            <section class="role-panel student-panel" id="student-view" aria-labelledby="student-heading">
+              <p class="section-label">YOUR DAILY MOMENT</p>
+              <h1 id="student-heading">Send a greeting to your family</h1>
+              <p class="panel-description">Write a few words, choose who you are greeting, and send your pranam.</p>
+
+              <form id="greeting-form" class="message-form">
+                <label class="field-label" for="recipient">Who would you like to greet?</label>
+                <select id="recipient" name="recipient">
+                  <option value="Maa &amp; Papa">Maa &amp; Papa</option>
+                  <option value="Maa">Maa</option>
+                  <option value="Papa">Papa</option>
+                  <option value="My guardian">My guardian</option>
+                </select>
+
+                <div class="field-heading">
+                  <label class="field-label" for="greeting">Your greeting</label>
+                  <span class="character-count" id="greeting-count">0 / 240</span>
+                </div>
+                <textarea id="greeting" name="greeting" maxlength="240" required placeholder="Write a greeting from your heart…">Pranam Maa &amp; Papa. I hope your day begins with a smile. Thinking of you both from here.</textarea>
+                <p class="form-footnote">A short greeting is enough. You can write up to 240 characters.</p>
+                <button class="primary-button" type="submit">Send my greeting</button>
+              </form>
+            </section>
+
+            <section class="role-panel parent-panel" id="parent-view" aria-labelledby="parent-heading" hidden>
+              <p class="section-label">YOUR DAILY MOMENT</p>
+              <h1 id="parent-heading">A greeting from your child</h1>
+              <p class="panel-description">Read their greeting, accept it, and send a blessing back.</p>
+              <div class="inbox-list" id="inbox-list"></div>
+            </section>
+          </div>
+
+          <aside class="side-column">
+            <section class="connection-card" aria-labelledby="connection-title">
+              <h2 class="section-label" id="connection-title">YOUR CONNECTIONS</h2>
+              <p class="family-name">Anaya <span aria-hidden="true">and</span> Maa &amp; Papa</p>
+              <div class="exchange-list" id="exchange-list"></div>
+            </section>
+          </aside>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>Demo mode: Student and Parent share this device.</p>
+        <button id="reset-demo" class="reset-button" type="button">Reset demo</button>
+      </footer>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
