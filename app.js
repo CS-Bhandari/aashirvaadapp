@@ -1,42 +1,20 @@
-// Aashirvaad is a small frontend-only demo. The browser stores its messages
-// locally so both roles can try the same greeting on this one device.
-const STORAGE_KEY = "aashirvaad-demo-v1";
-const starterGreeting = "Pranam Maa & Papa. I hope your day begins with a smile. Thinking of you both from here.";
+// Aashirvaad connects each browser to the same Supabase project.
+// Authentication identifies the person; database policies decide which
+// family's greetings that person can read or change.
+const config = window.AASHIRVAAD_CONFIG || {};
+const invitePhrases = [
+  "May every step bring you joy and success. We are always with you.",
+  "May God keep you safe and guide you, today and always.",
+  "Our blessings and love are always with you.",
+];
 
-const starterState = {
-  role: "student",
-  transactions: [
-    {
-      id: "welcome-message",
-      sender: "Anaya",
-      recipient: "Maa & Papa",
-      greeting: starterGreeting,
-      status: "pending",
-      blessing: "",
-      blessingDraft: "",
-      createdAt: Date.now() - 1000 * 60 * 7,
-    },
-  ],
+const screens = {
+  config: document.querySelector("#config-view"),
+  loading: document.querySelector("#loading-view"),
+  auth: document.querySelector("#auth-view"),
+  setup: document.querySelector("#setup-view"),
+  app: document.querySelector("#app-view"),
 };
-
-// Restore the demo from this browser, or start with one sample greeting.
-function loadState() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return structuredClone(starterState);
-
-    const parsed = JSON.parse(saved);
-    return {
-      role: parsed.role === "parent" ? "parent" : "student",
-      transactions: Array.isArray(parsed.transactions) ? parsed.transactions : structuredClone(starterState.transactions),
-    };
-  } catch {
-    return structuredClone(starterState);
-  }
-}
-
-let state = loadState();
-let toastTimer;
 
 const studentView = document.querySelector("#student-view");
 const parentView = document.querySelector("#parent-view");
@@ -45,243 +23,604 @@ const exchangeList = document.querySelector("#exchange-list");
 const greetingField = document.querySelector("#greeting");
 const greetingCount = document.querySelector("#greeting-count");
 const toast = document.querySelector("#toast");
+const inviteBanner = document.querySelector("#invite-banner");
+const inviteCodeDisplay = document.querySelector("#invite-code-display");
+const copyInviteButton = document.querySelector("#copy-invite-button");
+const createInviteButton = document.querySelector("#create-invite-button");
 
-// Escape text before placing it into HTML. This keeps typed messages as text.
-function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, (character) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  })[character]);
+let supabaseClient = null;
+let session = null;
+let currentUserId = null;
+let member = null;
+let familyMembers = [];
+let greetings = [];
+let inviteCode = "";
+let realtimeChannel = null;
+let toastTimer;
+let routeVersion = 0;
+const blessingDrafts = new Map();
+
+function showScreen(name) {
+  Object.entries(screens).forEach(function (entry) {
+    entry[1].hidden = entry[0] !== name;
+  });
 }
 
-function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // The app still works for this visit if browser storage is unavailable.
-  }
-}
-
-function sortedTransactions() {
-  return [...state.transactions].sort((first, second) => second.createdAt - first.createdAt);
-}
-
-function formatTime(timestamp) {
-  return new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" }).format(new Date(timestamp));
-}
-
-function statusText(status) {
-  if (status === "blessed") return "Blessing sent";
-  if (status === "accepted") return "Greeting received";
-  return "Waiting for a blessing";
+function setMessage(element, message, isError) {
+  element.textContent = message;
+  element.hidden = !message;
+  element.classList.toggle("is-error", Boolean(isError));
 }
 
 function showToast(message) {
   window.clearTimeout(toastTimer);
   toast.textContent = message;
   toast.classList.add("is-visible");
-  toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 2600);
+  toastTimer = window.setTimeout(function () {
+    toast.classList.remove("is-visible");
+  }, 3200);
 }
 
-function updateRoleButtons() {
-  document.querySelectorAll("[data-role]").forEach((button) => {
-    const active = button.dataset.role === state.role;
-    button.classList.toggle("is-active", active);
-    button.setAttribute("aria-pressed", String(active));
+function escapeHTML(value) {
+  return String(value || "").replace(/[&<>"']/g, function (character) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    }[character];
   });
-
-  const pendingCount = state.transactions.filter((item) => item.status === "pending").length;
-  const count = document.querySelector("#inbox-count");
-  count.textContent = String(pendingCount);
-  count.classList.toggle("has-count", pendingCount > 0);
-  count.setAttribute("aria-label", `${pendingCount} pending ${pendingCount === 1 ? "greeting" : "greetings"}`);
 }
 
-function renderStudentTimeline() {
-  const items = sortedTransactions().slice(0, 3);
+function formatTime(timestamp) {
+  return new Intl.DateTimeFormat("en-IN", {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(timestamp));
+}
+
+function parentNames() {
+  return familyMembers
+    .filter(function (person) { return person.role === "parent"; })
+    .map(function (person) { return person.display_name; });
+}
+
+function studentName() {
+  const student = familyMembers.find(function (person) { return person.role === "student"; });
+  return student ? student.display_name : "Your child";
+}
+
+function getSenderName(greeting) {
+  const sender = familyMembers.find(function (person) { return person.user_id === greeting.sender_id; });
+  return sender ? sender.display_name : "Your child";
+}
+
+function updateConnectionName() {
+  const parents = parentNames();
+  const familyName = document.querySelector("#family-name");
+
+  if (member.role === "parent") {
+    familyName.textContent = studentName() + " and " + (parents.join(" & ") || member.display_name);
+  } else {
+    familyName.textContent = parents.length
+      ? studentName() + " and " + parents.join(" & ")
+      : studentName() + " · parent not connected yet";
+  }
+
+  inviteBanner.hidden = member.role !== "student" || parents.length > 0;
+}
+
+function pendingCount() {
+  return greetings.filter(function (greeting) { return greeting.status === "pending"; }).length;
+}
+
+function statusText(status) {
+  if (member.role === "parent") {
+    if (status === "blessed") return "Blessing sent";
+    if (status === "accepted") return "Ready for a blessing";
+    return "Waiting for your response";
+  }
+
+  if (status === "blessed") return "Blessing received";
+  if (status === "accepted") return "Greeting accepted · blessing to come";
+  return "Waiting for your family to reply";
+}
+
+function renderConnectionTimeline() {
+  const items = greetings.slice().sort(function (first, second) {
+    return new Date(second.created_at) - new Date(first.created_at);
+  }).slice(0, 3);
 
   if (items.length === 0) {
-    exchangeList.innerHTML = '<div class="exchange-empty">Your first greeting will appear here. Send a little love home to begin.</div>';
+    const emptyMessage = member.role === "parent"
+      ? "Your child's greetings will appear here."
+      : "Your greetings and blessings will appear here.";
+    exchangeList.innerHTML = '<div class="exchange-empty">' + emptyMessage + "</div>";
     return;
   }
 
-  exchangeList.innerHTML = items.map((item) => {
-    const blessed = item.status === "blessed";
-    const statusClass = blessed ? "blessed" : "";
-    const status = blessed ? "A blessing is waiting for you" : item.status === "accepted" ? "Your greeting was received" : "Waiting for your family to reply";
+  exchangeList.innerHTML = items.map(function (greeting) {
+    const isBlessed = greeting.status === "blessed";
+    const sender = member.role === "parent" ? "From " + getSenderName(greeting) : "Your greeting";
+    const statusClass = isBlessed ? "blessed" : "";
+    const blessing = isBlessed
+      ? '<div class="blessing-preview">' + escapeHTML(greeting.blessing) + "</div>"
+      : "";
+    const avatar = member.role === "parent" ? "A" : "♡";
 
-    return `
-      <article class="exchange-item ${blessed ? "is-blessed" : ""}">
-        <div class="exchange-meta">
-          <span class="exchange-sender"><span class="mini-avatar">A</span> You sent pranam</span>
-          <time class="exchange-time">${formatTime(item.createdAt)}</time>
-        </div>
-        <p class="exchange-message">${escapeHTML(item.greeting)}</p>
-        <span class="exchange-status ${statusClass}">${status}</span>
-        ${blessed ? `<div class="blessing-preview">${escapeHTML(item.blessing)}</div>` : ""}
-      </article>`;
+    return '<article class="exchange-item ' + (isBlessed ? "is-blessed" : "") + '">' +
+      '<div class="exchange-meta">' +
+        '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">' + avatar + "</span>" + escapeHTML(sender) + "</span>" +
+        '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
+      "</div>" +
+      '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
+      '<span class="exchange-status ' + statusClass + '">' + statusText(greeting.status) + "</span>" +
+      blessing +
+    "</article>";
   }).join("");
 }
 
-function renderInboxCard(item) {
-  const stateLabel = statusText(item.status);
-  const labelClass = item.status === "blessed" ? "blessed" : item.status === "accepted" ? "accepted" : "";
-  const action = item.status === "pending"
-    ? `<button class="accept-button" type="button" data-action="accept" data-id="${escapeHTML(item.id)}">Accept this greeting <span aria-hidden="true">♡</span></button>`
+function renderInboxCard(greeting) {
+  const sender = getSenderName(greeting);
+  const statusClass = greeting.status === "blessed" ? "blessed" : greeting.status === "accepted" ? "accepted" : "";
+  const acceptAction = greeting.status === "pending"
+    ? '<button class="accept-button" type="button" data-action="accept" data-id="' + escapeHTML(greeting.id) + '">Accept this greeting</button>'
     : "";
-  const acceptedMessage = item.status === "accepted"
-    ? '<div class="accepted-message"><strong>Greeting received with love.</strong>Now send a few words of blessing to let Anaya know you are with her.</div>'
+  const acceptedMessage = greeting.status === "accepted"
+    ? '<div class="accepted-message"><strong>Greeting received with love.</strong>Now send a few words of blessing to let your child know you are with them.</div>'
     : "";
-  const blessingForm = item.status === "accepted" ? `
-    <form class="blessing-form" data-blessing-form="${escapeHTML(item.id)}">
-      <p class="blessing-prompt">What would you like to bless them with?</p>
-      <p class="phrase-label">A FEW WORDS TO GET YOU STARTED</p>
-      <div class="phrase-chips">
-        ${[
-          "May every step bring you joy and success. We are always with you.",
-          "May God keep you safe and guide you, today and always.",
-          "Our blessings and love are always with you.",
-        ].map((phrase) => `<button class="phrase-chip ${item.blessingDraft === phrase ? "selected" : ""}" type="button" data-phrase="${escapeHTML(phrase)}" data-id="${escapeHTML(item.id)}">${escapeHTML(phrase.split(".")[0])}…</button>`).join("")}
-      </div>
-      <label class="field-label" for="blessing-${escapeHTML(item.id)}" style="display:block;margin-top:12px">YOUR BLESSING</label>
-      <textarea id="blessing-${escapeHTML(item.id)}" name="blessing" maxlength="240" required placeholder="Write a blessing from your heart…">${escapeHTML(item.blessingDraft)}</textarea>
-      <button class="blessing-send" type="submit">Send your blessing <span aria-hidden="true">↗</span></button>
-    </form>` : "";
-  const sentBlessing = item.status === "blessed"
-    ? `<div class="blessing-sent">${escapeHTML(item.blessing)}</div>`
+  const draft = blessingDrafts.get(greeting.id) || "";
+  const blessingForm = greeting.status === "accepted"
+    ? '<form class="blessing-form" data-blessing-form="' + escapeHTML(greeting.id) + '">' +
+        '<p class="blessing-prompt">What would you like to bless them with?</p>' +
+        '<p class="phrase-label">CHOOSE A SUGGESTION OR WRITE YOUR OWN</p>' +
+        '<div class="phrase-chips">' +
+          invitePhrases.map(function (phrase) {
+            const selected = draft === phrase ? "selected" : "";
+            return '<button class="phrase-chip ' + selected + '" type="button" data-phrase="' + escapeHTML(phrase) +
+              '" data-id="' + escapeHTML(greeting.id) + '">' + escapeHTML(phrase.split(".")[0]) + "…</button>";
+          }).join("") +
+        "</div>" +
+        '<label class="field-label" for="blessing-' + escapeHTML(greeting.id) + '">Your blessing</label>' +
+        '<textarea id="blessing-' + escapeHTML(greeting.id) + '" name="blessing" maxlength="240" required placeholder="Write a blessing from your heart…">' +
+          escapeHTML(draft) +
+        "</textarea>" +
+        '<button class="blessing-send" type="submit">Send your blessing</button>' +
+      "</form>"
+    : "";
+  const sentBlessing = greeting.status === "blessed"
+    ? '<div class="blessing-sent">' + escapeHTML(greeting.blessing) + "</div>"
     : "";
 
-  return `
-    <article class="inbox-card" data-card-id="${escapeHTML(item.id)}">
-      <div class="inbox-card-head">
-        <div class="sender-block">
-          <span class="sender-avatar" aria-hidden="true">${escapeHTML(item.sender.slice(0, 1))}</span>
-          <div><p class="sender-name">${escapeHTML(item.sender)} <span style="font-weight:400;color:#999b8f">· your child</span></p><p class="sender-note">Sent ${formatTime(item.createdAt)} · To ${escapeHTML(item.recipient)}</p></div>
-        </div>
-        <span class="status-pill ${labelClass}">${stateLabel}</span>
-      </div>
-      <p class="inbox-greeting">${escapeHTML(item.greeting)}</p>
-      <p class="received-line"><span aria-hidden="true">✧</span> A small moment of love, sent from afar</p>
-      ${action}${acceptedMessage}${blessingForm}${sentBlessing}
-    </article>`;
+  return '<article class="inbox-card" data-card-id="' + escapeHTML(greeting.id) + '">' +
+    '<div class="inbox-card-head">' +
+      '<div class="sender-block">' +
+        '<span class="sender-avatar" aria-hidden="true">' + escapeHTML(sender.slice(0, 1)) + "</span>" +
+        "<div><p class=\"sender-name\">" + escapeHTML(sender) + "</p>" +
+        '<p class="sender-note">Sent ' + formatTime(greeting.created_at) + " · To " + escapeHTML(greeting.recipient) + "</p></div>" +
+      "</div>" +
+      '<span class="status-pill ' + statusClass + '">' + statusText(greeting.status) + "</span>" +
+    "</div>" +
+    '<p class="inbox-greeting">' + escapeHTML(greeting.greeting) + "</p>" +
+    acceptAction + acceptedMessage + blessingForm + sentBlessing +
+  "</article>";
 }
 
 function render() {
-  updateRoleButtons();
-  studentView.hidden = state.role !== "student";
-  parentView.hidden = state.role !== "parent";
+  if (!member) return;
 
-  const items = sortedTransactions();
-  renderStudentTimeline();
-  inboxList.innerHTML = items.length
-    ? items.map(renderInboxCard).join("")
-    : '<div class="inbox-empty"><strong>No greetings just yet.</strong>When your child sends a pranam, it will find its way here.</div>';
+  const isStudent = member.role === "student";
+  studentView.hidden = !isStudent;
+  parentView.hidden = isStudent;
+  document.querySelector("#account-email").textContent = session.user.email || "";
+  document.querySelector("#account-email").hidden = false;
+  document.querySelector("#signout-button").hidden = false;
+  updateConnectionName();
 
-  greetingCount.textContent = `${greetingField.value.length} / 240`;
+  const counter = document.querySelector("#inbox-count");
+  counter.textContent = String(pendingCount());
+  counter.classList.toggle("has-count", pendingCount() > 0);
+  counter.setAttribute("aria-label", pendingCount() + " pending " + (pendingCount() === 1 ? "greeting" : "greetings"));
+  counter.hidden = isStudent || pendingCount() === 0;
+
+  renderConnectionTimeline();
+  const ordered = greetings.slice().sort(function (first, second) {
+    return new Date(second.created_at) - new Date(first.created_at);
+  });
+  inboxList.innerHTML = ordered.length
+    ? ordered.map(renderInboxCard).join("")
+    : '<div class="inbox-empty"><strong>No greetings yet.</strong>When your child sends a greeting, it will appear here.</div>';
+  greetingCount.textContent = greetingField.value.length + " / 240";
+
+  if (inviteCode && !inviteBanner.hidden) {
+    inviteCodeDisplay.textContent = inviteCode;
+    copyInviteButton.disabled = false;
+  } else if (!inviteCode) {
+    inviteCodeDisplay.textContent = "Create a code to begin";
+    copyInviteButton.disabled = true;
+  }
 }
 
-document.querySelectorAll("[data-role]").forEach((button) => {
-  button.addEventListener("click", () => {
-    state.role = button.dataset.role;
-    saveState();
-    render();
+function showAppMessage(message, isError) {
+  setMessage(document.querySelector("#app-message"), message, isError);
+}
+
+async function fetchWorkspaceData() {
+  if (!member) return;
+
+  const results = await Promise.all([
+    supabaseClient
+      .from("family_members")
+      .select("family_id,user_id,role,display_name,created_at")
+      .eq("family_id", member.family_id),
+    supabaseClient
+      .from("greetings")
+      .select("id,family_id,sender_id,recipient,greeting,status,blessing,created_at,accepted_at,blessed_at")
+      .eq("family_id", member.family_id)
+      .order("created_at", { ascending: false }),
+  ]);
+
+  if (results[0].error) throw results[0].error;
+  if (results[1].error) throw results[1].error;
+  familyMembers = results[0].data || [];
+  greetings = results[1].data || [];
+  render();
+}
+
+async function refreshWorkspaceData() {
+  try {
+    await fetchWorkspaceData();
+    showAppMessage("");
+  } catch (error) {
+    showAppMessage("Could not refresh your family messages. " + error.message, true);
+  }
+}
+
+function stopRealtime() {
+  if (realtimeChannel && supabaseClient) supabaseClient.removeChannel(realtimeChannel);
+  realtimeChannel = null;
+}
+
+function startRealtime() {
+  stopRealtime();
+  if (!member) return;
+
+  const familyFilter = "family_id=eq." + member.family_id;
+  realtimeChannel = supabaseClient
+    .channel("family-" + member.family_id)
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "greetings",
+      filter: familyFilter,
+    }, refreshWorkspaceData)
+    .on("postgres_changes", {
+      event: "*",
+      schema: "public",
+      table: "family_members",
+      filter: familyFilter,
+    }, refreshWorkspaceData)
+    .subscribe(function (status) {
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        showAppMessage("Live updates are unavailable right now. Refresh this page to check for new greetings.", true);
+      }
+    });
+}
+
+async function routeForSession(activeSession) {
+  const thisRoute = ++routeVersion;
+  const nextUserId = activeSession && activeSession.user ? activeSession.user.id : null;
+
+  if (nextUserId !== currentUserId) {
+    stopRealtime();
+    currentUserId = nextUserId;
+    member = null;
+    familyMembers = [];
+    greetings = [];
+    inviteCode = "";
+    blessingDrafts.clear();
+  }
+
+  session = activeSession;
+  setMessage(document.querySelector("#setup-message"), "");
+  showAppMessage("");
+
+  if (!session || !session.user) {
+    stopRealtime();
+    document.querySelector("#account-email").hidden = true;
+    document.querySelector("#signout-button").hidden = true;
+    showScreen("auth");
+    return;
+  }
+
+  document.querySelector("#account-email").textContent = session.user.email || "";
+  document.querySelector("#account-email").hidden = false;
+  document.querySelector("#signout-button").hidden = false;
+  showScreen("loading");
+
+  const result = await supabaseClient
+    .from("family_members")
+    .select("family_id,user_id,role,display_name")
+    .eq("user_id", session.user.id)
+    .maybeSingle();
+
+  if (thisRoute !== routeVersion) return;
+
+  if (result.error) {
+    showScreen("setup");
+    setMessage(document.querySelector("#setup-message"),
+      "The shared database is not ready yet. Follow SUPABASE_SETUP.md and run supabase/schema.sql. Details: " + result.error.message,
+      true);
+    return;
+  }
+
+  if (!result.data) {
+    member = null;
+    showScreen("setup");
+    return;
+  }
+
+  member = result.data;
+  try {
+    await fetchWorkspaceData();
+    if (thisRoute !== routeVersion) return;
+    showScreen("app");
+    startRealtime();
+  } catch (error) {
+    if (thisRoute !== routeVersion) return;
+    showScreen("app");
+    showAppMessage("Could not load your family connection. " + error.message, true);
+  }
+}
+
+function friendlyError(error) {
+  const message = error && error.message ? error.message : "Something went wrong. Please try again.";
+  if (message.includes("invalid, expired, or already used")) {
+    return "This invite code is invalid, expired, or has already been used. Ask your child for a new code.";
+  }
+  if (message.includes("already connected to a family")) {
+    return "This email account is already connected to a family.";
+  }
+  return message;
+}
+
+function initialize() {
+  const url = config.supabaseUrl;
+  const key = config.supabasePublishableKey;
+  const isConfigured = typeof url === "string" &&
+    url.startsWith("https://") &&
+    !url.includes("YOUR_PROJECT_REF") &&
+    typeof key === "string" &&
+    key.length > 20 &&
+    !key.includes("YOUR_SUPABASE_PUBLISHABLE_KEY");
+
+  if (!isConfigured) {
+    showScreen("config");
+    return;
+  }
+  if (!window.supabase || !window.supabase.createClient) {
+    showScreen("config");
+    document.querySelector("#config-view .panel-description").textContent =
+      "The Supabase client library could not load. Check your internet connection and refresh this page.";
+    return;
+  }
+
+  supabaseClient = window.supabase.createClient(url, key, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   });
-});
 
-greetingField.addEventListener("input", () => {
-  greetingCount.textContent = `${greetingField.value.length} / 240`;
-});
+  // Defer routing so no network call runs inside the auth callback.
+  supabaseClient.auth.onAuthStateChange(function (event, activeSession) {
+    if (["INITIAL_SESSION", "SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) {
+      window.setTimeout(function () { routeForSession(activeSession); }, 0);
+    }
+  });
+}
 
-document.querySelector("#greeting-form").addEventListener("submit", (event) => {
+document.querySelector("#auth-form").addEventListener("submit", async function (event) {
   event.preventDefault();
+  if (!supabaseClient) return;
+
+  const button = event.currentTarget.querySelector("button[type=submit]");
+  const email = document.querySelector("#auth-email").value.trim();
+  button.disabled = true;
+  setMessage(document.querySelector("#auth-message"), "Sending your secure sign-in link…");
+
+  const result = await supabaseClient.auth.signInWithOtp({
+    email: email,
+    options: { emailRedirectTo: window.location.origin + window.location.pathname },
+  });
+
+  button.disabled = false;
+  if (result.error) {
+    setMessage(document.querySelector("#auth-message"), friendlyError(result.error), true);
+    return;
+  }
+  setMessage(document.querySelector("#auth-message"), "Check your email and open the sign-in link on this same device. The link will bring you back here.");
+});
+
+document.querySelector("#create-family-form").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  if (!supabaseClient) return;
+
+  const form = event.currentTarget;
+  const button = form.querySelector("button[type=submit]");
+  button.disabled = true;
+  setMessage(document.querySelector("#setup-message"), "Creating your family connection…");
+
+  const result = await supabaseClient.rpc("create_family_with_invite", {
+    p_display_name: form.elements.displayName.value.trim(),
+  });
+  button.disabled = false;
+
+  if (result.error) {
+    setMessage(document.querySelector("#setup-message"), friendlyError(result.error), true);
+    return;
+  }
+
+  const row = Array.isArray(result.data) ? result.data[0] : result.data;
+  inviteCode = row ? row.invite_code : "";
+  await routeForSession(session);
+  showToast("Your family connection is ready. Share the invite code with your parent or guardian.");
+});
+
+document.querySelector("#join-family-form").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  if (!supabaseClient) return;
+
+  const form = event.currentTarget;
+  const button = form.querySelector("button[type=submit]");
+  button.disabled = true;
+  setMessage(document.querySelector("#setup-message"), "Connecting you to your family…");
+
+  const result = await supabaseClient.rpc("redeem_family_invite", {
+    p_invite_code: form.elements.inviteCode.value.trim(),
+    p_display_name: form.elements.displayName.value.trim(),
+  });
+  button.disabled = false;
+
+  if (result.error) {
+    setMessage(document.querySelector("#setup-message"), friendlyError(result.error), true);
+    return;
+  }
+
+  form.reset();
+  await routeForSession(session);
+  showToast("You are connected. Your family greetings will appear here.");
+});
+
+createInviteButton.addEventListener("click", async function () {
+  if (!supabaseClient) return;
+  createInviteButton.disabled = true;
+  createInviteButton.textContent = "Creating…";
+
+  const result = await supabaseClient.rpc("create_family_invite");
+  createInviteButton.disabled = false;
+  createInviteButton.textContent = "Create new code";
+  if (result.error) {
+    showToast(friendlyError(result.error));
+    return;
+  }
+
+  inviteCode = result.data;
+  render();
+  showToast("Invite code created. Share it with your parent or guardian.");
+});
+
+copyInviteButton.addEventListener("click", async function () {
+  if (!inviteCode) return;
+  try {
+    await navigator.clipboard.writeText(inviteCode);
+    showToast("Invite code copied.");
+  } catch {
+    window.prompt("Copy this invite code and send it to your parent or guardian:", inviteCode);
+  }
+});
+
+document.querySelector("#signout-button").addEventListener("click", async function () {
+  if (!supabaseClient) return;
+  const result = await supabaseClient.auth.signOut();
+  if (result.error) showToast(friendlyError(result.error));
+});
+
+greetingField.addEventListener("input", function () {
+  greetingCount.textContent = greetingField.value.length + " / 240";
+});
+
+document.querySelector("#greeting-form").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  if (!supabaseClient) return;
+
   const greeting = greetingField.value.trim();
   if (!greeting) {
-    showToast("Write a few words before sending your pranam.");
+    showToast("Write a few words before sending your greeting.");
     greetingField.focus();
     return;
   }
 
-  state.transactions.unshift({
-    id: `greeting-${Date.now()}-${Math.random().toString(16).slice(2, 7)}`,
-    sender: "Anaya",
-    recipient: document.querySelector("#recipient").value,
-    greeting,
-    status: "pending",
-    blessing: "",
-    blessingDraft: "",
-    createdAt: Date.now(),
+  const button = event.currentTarget.querySelector("button[type=submit]");
+  button.disabled = true;
+  const result = await supabaseClient.rpc("send_greeting", {
+    p_recipient: document.querySelector("#recipient").value,
+    p_greeting: greeting,
   });
-  saveState();
-  render();
-  showToast("Your pranam is on its way home. ♡");
+  button.disabled = false;
+
+  if (result.error) {
+    showToast(friendlyError(result.error));
+    return;
+  }
+
+  greetingField.value = "";
+  greetingCount.textContent = "0 / 240";
+  await refreshWorkspaceData();
+  showToast("Your greeting has been sent to your family.");
 });
 
-inboxList.addEventListener("click", (event) => {
+inboxList.addEventListener("click", async function (event) {
   const acceptButton = event.target.closest('[data-action="accept"]');
   if (acceptButton) {
-    const item = state.transactions.find((transaction) => transaction.id === acceptButton.dataset.id);
-    if (!item) return;
-    item.status = "accepted";
-    item.acceptedAt = Date.now();
-    saveState();
-    render();
+    acceptButton.disabled = true;
+    const result = await supabaseClient.rpc("accept_greeting", {
+      p_greeting_id: acceptButton.dataset.id,
+    });
+    if (result.error) {
+      showToast(friendlyError(result.error));
+      await refreshWorkspaceData();
+      return;
+    }
+    await refreshWorkspaceData();
     showToast("Greeting accepted with love.");
     return;
   }
 
   const phraseButton = event.target.closest("[data-phrase]");
   if (phraseButton) {
-    const item = state.transactions.find((transaction) => transaction.id === phraseButton.dataset.id);
-    const field = document.querySelector(`#blessing-${CSS.escape(phraseButton.dataset.id)}`);
-    if (!item || !field) return;
-    item.blessingDraft = phraseButton.dataset.phrase;
-    field.value = item.blessingDraft;
-    phraseButton.closest(".phrase-chips").querySelectorAll(".phrase-chip").forEach((button) => button.classList.toggle("selected", button === phraseButton));
-    saveState();
+    const greetingId = phraseButton.dataset.id;
+    const draft = phraseButton.dataset.phrase;
+    blessingDrafts.set(greetingId, draft);
+    const field = document.querySelector("#blessing-" + CSS.escape(greetingId));
+    if (field) field.value = draft;
+    phraseButton.closest(".phrase-chips").querySelectorAll(".phrase-chip").forEach(function (button) {
+      button.classList.toggle("selected", button === phraseButton);
+    });
   }
 });
 
-inboxList.addEventListener("input", (event) => {
+inboxList.addEventListener("input", function (event) {
   if (event.target.name !== "blessing") return;
   const card = event.target.closest("[data-card-id]");
-  const item = state.transactions.find((transaction) => transaction.id === card?.dataset.cardId);
-  if (item) {
-    item.blessingDraft = event.target.value;
-    saveState();
-  }
+  if (card) blessingDrafts.set(card.dataset.cardId, event.target.value);
 });
 
-inboxList.addEventListener("submit", (event) => {
+inboxList.addEventListener("submit", async function (event) {
   const form = event.target.closest("[data-blessing-form]");
   if (!form) return;
   event.preventDefault();
-  const item = state.transactions.find((transaction) => transaction.id === form.dataset.blessingForm);
+
   const blessing = form.elements.blessing.value.trim();
-  if (!item || !blessing) {
+  if (!blessing) {
     showToast("Add a few words before sending your blessing.");
     form.elements.blessing.focus();
     return;
   }
 
-  item.blessing = blessing;
-  item.status = "blessed";
-  item.blessedAt = Date.now();
-  saveState();
-  render();
-  showToast("Your blessing is on its way to Anaya. ♡");
+  const button = form.querySelector("button[type=submit]");
+  button.disabled = true;
+  const result = await supabaseClient.rpc("send_blessing", {
+    p_greeting_id: form.dataset.blessingForm,
+    p_blessing: blessing,
+  });
+  if (result.error) {
+    showToast(friendlyError(result.error));
+    await refreshWorkspaceData();
+    return;
+  }
+
+  blessingDrafts.delete(form.dataset.blessingForm);
+  await refreshWorkspaceData();
+  showToast("Your blessing has been sent.");
 });
 
-document.querySelector("#reset-demo").addEventListener("click", () => {
-  state = structuredClone(starterState);
-  state.role = "student";
-  greetingField.value = starterGreeting;
-  document.querySelector("#recipient").value = "Maa & Papa";
-  saveState();
-  render();
-  showToast("Demo reset. Try the greeting exchange again.");
-});
-
-render();
+initialize();

@@ -7,6 +7,8 @@
     <meta name="description" content="A daily greeting and a blessing in return, wherever family is." />
     <title>Aashirvaad — Greetings that bring us closer</title>
     <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="supabase-config.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -14,63 +16,128 @@
       <header class="topbar">
         <a class="brand" href="#top">Aashirvaad<span aria-hidden="true">.</span></a>
         <p class="topbar-note">A greeting, and a blessing in return</p>
-
-        <div class="role-switch" role="group" aria-label="Choose demo view">
-          <button class="role-button is-active" type="button" data-role="student" aria-pressed="true">Student</button>
-          <button class="role-button" type="button" data-role="parent" aria-pressed="false">
-            Parent <span class="inbox-count" id="inbox-count" aria-label="Pending greetings">1</span>
-          </button>
+        <div class="account-controls">
+          <span id="inbox-count" class="inbox-count" aria-label="Pending greetings" hidden>0</span>
+          <span id="account-email" class="account-email" hidden></span>
+          <button id="signout-button" class="reset-button" type="button" hidden>Sign out</button>
         </div>
       </header>
 
       <main id="top">
-        <section class="workspace" aria-live="polite">
-          <div class="primary-column">
-            <section class="role-panel student-panel" id="student-view" aria-labelledby="student-heading">
-              <p class="section-label">YOUR DAILY MOMENT</p>
-              <h1 id="student-heading">Send a greeting to your family</h1>
-              <p class="panel-description">Write a few words, choose who you are greeting, and send your pranam.</p>
+        <section id="config-view" class="screen-card" hidden>
+          <p class="section-label">BACKEND SETUP NEEDED</p>
+          <h1>Connect Aashirvaad to its shared database</h1>
+          <p class="panel-description">Add your Supabase project URL and publishable key to <code>supabase-config.js</code>, then follow the setup guide.</p>
+          <p class="setup-help">The project URL and publishable key are intended for browser apps. Never put a service-role or secret key in this file.</p>
+          <a class="setup-link" href="SUPABASE_SETUP.md">Read the setup instructions</a>
+        </section>
 
-              <form id="greeting-form" class="message-form">
-                <label class="field-label" for="recipient">Who would you like to greet?</label>
-                <select id="recipient" name="recipient">
-                  <option value="Maa &amp; Papa">Maa &amp; Papa</option>
-                  <option value="Maa">Maa</option>
-                  <option value="Papa">Papa</option>
-                  <option value="My guardian">My guardian</option>
-                </select>
+        <section id="loading-view" class="screen-card" aria-live="polite" hidden>
+          <p class="section-label">AASHIRVAAD</p>
+          <h1>Loading your family connection…</h1>
+        </section>
 
-                <div class="field-heading">
-                  <label class="field-label" for="greeting">Your greeting</label>
-                  <span class="character-count" id="greeting-count">0 / 240</span>
-                </div>
-                <textarea id="greeting" name="greeting" maxlength="240" required placeholder="Write a greeting from your heart…">Pranam Maa &amp; Papa. I hope your day begins with a smile. Thinking of you both from here.</textarea>
-                <p class="form-footnote">A short greeting is enough. You can write up to 240 characters.</p>
-                <button class="primary-button" type="submit">Send my greeting</button>
-              </form>
-            </section>
+        <section id="auth-view" class="screen-card auth-card" aria-labelledby="auth-heading">
+          <p class="section-label">WELCOME TO AASHIRVAAD</p>
+          <h1 id="auth-heading">Sign in with your email</h1>
+          <p class="panel-description">We’ll email you a secure sign-in link. Open it on this device to continue.</p>
+          <form id="auth-form" class="message-form">
+            <label class="field-label" for="auth-email">Email address</label>
+            <input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+            <button class="primary-button" type="submit">Email me a sign-in link</button>
+          </form>
+          <p id="auth-message" class="screen-message" role="status"></p>
+        </section>
 
-            <section class="role-panel parent-panel" id="parent-view" aria-labelledby="parent-heading" hidden>
-              <p class="section-label">YOUR DAILY MOMENT</p>
-              <h1 id="parent-heading">A greeting from your child</h1>
-              <p class="panel-description">Read their greeting, accept it, and send a blessing back.</p>
-              <div class="inbox-list" id="inbox-list"></div>
-            </section>
+        <section id="setup-view" class="screen-card" aria-labelledby="setup-heading" hidden>
+          <p class="section-label">CONNECT YOUR FAMILY</p>
+          <h1 id="setup-heading">How would you like to begin?</h1>
+          <p class="panel-description">One person creates an invitation. The other joins with its code. Each person uses their own email account and device.</p>
+
+          <div class="setup-options">
+            <form id="create-family-form" class="setup-option">
+              <h2>I’m the student</h2>
+              <p>Create a family connection and share its one-time invite code with your parent or guardian.</p>
+              <label class="field-label" for="student-name">Your name</label>
+              <input id="student-name" name="displayName" type="text" maxlength="60" autocomplete="name" required placeholder="Your name" />
+              <button class="primary-button" type="submit">Create family invite</button>
+            </form>
+
+            <form id="join-family-form" class="setup-option">
+              <h2>I’m a parent or guardian</h2>
+              <p>Enter the invite code your child shared with you.</p>
+              <label class="field-label" for="parent-name">Your name</label>
+              <input id="parent-name" name="displayName" type="text" maxlength="60" autocomplete="name" required placeholder="Your name" />
+              <label class="field-label second-label" for="invite-code">Invite code</label>
+              <input id="invite-code" name="inviteCode" type="text" maxlength="32" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste the 32-character code" />
+              <button class="primary-button" type="submit">Join your family</button>
+            </form>
+          </div>
+          <p id="setup-message" class="screen-message" role="status"></p>
+        </section>
+
+        <section id="app-view" aria-live="polite" hidden>
+          <div class="invite-banner" id="invite-banner" hidden>
+            <div>
+              <strong>Invite your parent or guardian</strong>
+              <p id="invite-help">Share this code with them. It can be used once and expires in 7 days.</p>
+            </div>
+            <div class="invite-actions">
+              <code id="invite-code-display">Create a code to begin</code>
+              <button id="copy-invite-button" class="secondary-button" type="button" disabled>Copy code</button>
+              <button id="create-invite-button" class="secondary-button" type="button">Create code</button>
+            </div>
           </div>
 
-          <aside class="side-column">
-            <section class="connection-card" aria-labelledby="connection-title">
-              <h2 class="section-label" id="connection-title">YOUR CONNECTIONS</h2>
-              <p class="family-name">Anaya <span aria-hidden="true">and</span> Maa &amp; Papa</p>
-              <div class="exchange-list" id="exchange-list"></div>
-            </section>
-          </aside>
+          <p id="app-message" class="screen-message app-message" role="status" hidden></p>
+
+          <section class="workspace">
+            <div class="primary-column">
+              <section class="role-panel student-panel" id="student-view" aria-labelledby="student-heading" hidden>
+                <p class="section-label">YOUR DAILY MOMENT</p>
+                <h1 id="student-heading">Send a greeting to your family</h1>
+                <p class="panel-description">Write a few words, choose who you are greeting, and send your pranam.</p>
+
+                <form id="greeting-form" class="message-form">
+                  <label class="field-label" for="recipient">Who would you like to greet?</label>
+                  <select id="recipient" name="recipient">
+                    <option value="Maa &amp; Papa">Maa &amp; Papa</option>
+                    <option value="Maa">Maa</option>
+                    <option value="Papa">Papa</option>
+                    <option value="My guardian">My guardian</option>
+                  </select>
+
+                  <div class="field-heading">
+                    <label class="field-label" for="greeting">Your greeting</label>
+                    <span class="character-count" id="greeting-count">0 / 240</span>
+                  </div>
+                  <textarea id="greeting" name="greeting" maxlength="240" required placeholder="Write a greeting from your heart…"></textarea>
+                  <p class="form-footnote">A short greeting is enough. You can write up to 240 characters.</p>
+                  <button class="primary-button" type="submit">Send my greeting</button>
+                </form>
+              </section>
+
+              <section class="role-panel parent-panel" id="parent-view" aria-labelledby="parent-heading" hidden>
+                <p class="section-label">YOUR DAILY MOMENT</p>
+                <h1 id="parent-heading">A greeting from your child</h1>
+                <p class="panel-description">Read their greeting, accept it, and send a blessing back.</p>
+                <div class="inbox-list" id="inbox-list"></div>
+              </section>
+            </div>
+
+            <aside class="side-column">
+              <section class="connection-card" aria-labelledby="connection-title">
+                <h2 class="section-label" id="connection-title">YOUR CONNECTIONS</h2>
+                <p class="family-name" id="family-name"></p>
+                <div class="exchange-list" id="exchange-list"></div>
+              </section>
+            </aside>
+          </section>
         </section>
       </main>
 
       <footer class="footer">
-        <p>Demo mode: Student and Parent share this device.</p>
-        <button id="reset-demo" class="reset-button" type="button">Reset demo</button>
+        <p>A greeting to bring family closer.</p>
       </footer>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
