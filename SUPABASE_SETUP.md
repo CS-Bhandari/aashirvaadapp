@@ -6,13 +6,15 @@ This app is still hosted as a static GitHub Pages site. Supabase supplies the sh
 
 Create a project in Supabase and wait until its database is ready. Keep the project dashboard open.
 
-## 2. Create the tables and security rules
+## 2. Create or update the database
 
-1. Open the Supabase **SQL Editor** and create a new query.
-2. Copy all the contents of `supabase/schema.sql` into the query.
-3. Run it. On an existing project, this updated script adds relation-based routing and access rules without deleting family members or greetings. Existing parent accounts are assigned **Guardian**; newly joining relatives choose their own relation.
+For a new project, open the Supabase **SQL Editor**, paste all of `supabase/schema.sql`, and run it.
+
+For the existing Aashirvaad project that already has family relations and invites, run `supabase/migrations/20261213_add_gesture_prototype.sql` in a new SQL Editor query. This adds optional gesture fields and updates the two existing send functions. It does not reset or delete family members or greetings. Older text-only greetings keep working and simply have no animation.
 
 Keep the `private` database schema out of the Data API's exposed schemas. The browser calls small functions in `public`; those functions call the protected routines in `private`.
+
+New greetings save **Namaste**; new blessings save **Blessing hand**. A fresh project created from `schema.sql` already includes this change.
 
 Students can read all greetings in their family. A parent or guardian can read, accept, and bless greetings addressed to their selected relation: **Mummy, Papa, Uncle, Aunt, or Guardian**. A greeting addressed to **All family members** gives each connected relative their own response, so each can accept it and send an individual blessing. Sending, accepting, and blessing use database functions that enforce these rules.
 
@@ -41,7 +43,7 @@ If you will also test with a local web server, add that exact local address to t
 
 ## 5. Publish the updated frontend
 
-Publish the updated `index.html`, `styles.css`, `app.js`, `supabase-config.js`, `supabase/schema.sql`, and this setup guide to the GitHub repository used by GitHub Pages. The files in this workspace are not currently connected to that GitHub repository, so copy or commit the changes to the repository before the published site can use them.
+Publish the updated `index.html`, `styles.css`, `app.js`, `supabase-config.js`, `supabase/schema.sql`, the migration file, and this setup guide to the GitHub repository used by GitHub Pages. Apply the migration to an existing Supabase project before publishing the frontend, so the new fields are available when the page loads. The files in this workspace are not currently connected to that GitHub repository, so copy or commit the changes to the repository before the published site can use them.
 
 ## 6. Try it with two accounts
 
