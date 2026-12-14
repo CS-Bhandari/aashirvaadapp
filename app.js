@@ -336,6 +336,14 @@ function statusText(status) {
 }
 
 function renderConnectionTimeline() {
+  if (member.role === "parent") {
+    // Relatives work from the focused inbox; old exchanges are available in its History.
+    exchangeList.innerHTML = "";
+    exchangeList.hidden = true;
+    return;
+  }
+  exchangeList.hidden = false;
+
   const ordered = greetings.slice().sort(function (first, second) {
     return new Date(second.created_at) - new Date(first.created_at);
   });
@@ -523,10 +531,12 @@ function render() {
       : '<div class="inbox-empty"><strong>No greetings yet.</strong>When your child sends a greeting, it will appear here.</div>';
   } else {
     const historyWasOpen = Boolean(document.querySelector("#inbox-history")?.open);
-    const needsResponse = ordered.filter(function (greeting) { return greeting.status !== "blessed"; });
+    const needsResponse = ordered.filter(function (greeting) { return greeting.status !== "blessed"; }).reverse();
     const history = ordered.filter(function (greeting) { return greeting.status === "blessed"; });
     const currentCards = needsResponse.length
-      ? needsResponse.map(renderInboxCard).join("")
+      ? (needsResponse.length > 1
+          ? '<p class="queue-note">' + needsResponse.length + ' greetings waiting · shown one at a time</p>'
+          : "") + renderInboxCard(needsResponse[0])
       : history.length
         ? '<div class="inbox-empty caught-up-message"><strong>You’re all caught up</strong><span>Every greeting has received a response. New greetings will appear here.</span></div>'
         : '<div class="inbox-empty caught-up-message"><strong>No greetings yet</strong><span>When your child sends a greeting, it will appear here.</span></div>';

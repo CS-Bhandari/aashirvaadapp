@@ -286,6 +286,7 @@ textarea::placeholder { color: #59665c; }
 .inbox-list { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
 .inbox-queue-heading { margin: 0 0 12px; color: var(--ink); font-size: 20px; line-height: 1.35; }
 .inbox-queue-list, .history-list { display: flex; flex-direction: column; gap: 14px; }
+.queue-note { margin: 0; color: var(--muted); font-size: 15px; }
 .caught-up-message { display: grid; justify-items: center; gap: 8px; padding: 30px 20px; border: 1px solid #c6d5bd; background: #f3f7ef; }
 .caught-up-message::before { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: #e0ecdd; color: #365d3d; font-size: 23px; font-weight: 700; content: '✓'; }
 .caught-up-message strong { color: #294732; font-size: 20px; }
