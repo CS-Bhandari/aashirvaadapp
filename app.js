@@ -208,17 +208,24 @@ const gestureDetails = {
 };
 
 const gestureAssetBase = new URL("assets/gestures/", document.currentScript.src).href;
-const gestureImages = {
-  namaste: gestureAssetBase + "namaste.webp",
-  standing_namaste: gestureAssetBase + "standing-namaste.webp",
-  pranam: gestureAssetBase + "pranam.webp",
-  blessing_hand: gestureAssetBase + "blessing-hand.webp",
-  hug: gestureAssetBase + "warm-hug.webp",
-  pat_back: gestureAssetBase + "pat-on-back.webp",
-  need_permission: gestureAssetBase + "need-permission.webp",
-  all_the_best: gestureAssetBase + "all-the-best.webp",
-  meal_checkin: gestureAssetBase + "meal-check-in.webp",
-  permission_granted: gestureAssetBase + "permission-granted.webp",
+const roleEmojiBase = new URL("../role-emojis/", gestureAssetBase).href;
+const roleEmojiFiles = {
+  mummy: {
+    blessing_hand: "mummy/blessing.jpg", pat_back: "mummy/are-wah.jpg",
+    all_the_best: "mummy/proud.jpg", meal_checkin: "mummy/meal-check.jpg", permission_granted: "mummy/permission.jpg",
+  },
+  aunty: {
+    blessing_hand: "aunty/blessing.jpg", pat_back: "aunty/care.jpg",
+    all_the_best: "aunty/good-job.jpg", meal_checkin: "aunty/meal-check.jpg",
+  },
+  papa: {
+    blessing_hand: "Papa/blessing.jpg", pat_back: "Papa/keep-it-up.jpg",
+    all_the_best: "Papa/proud.jpg", permission_granted: "Papa/permission.jpg",
+  },
+  uncle: {
+    blessing_hand: "uncle/blessing.jpg", pat_back: "uncle/proud.jpg",
+    all_the_best: "uncle/encourage.jpg", permission_granted: "uncle/permission.jpg",
+  },
 };
 
 const screens = {
@@ -316,11 +323,27 @@ function escapeHTML(value) {
   });
 }
 
-function renderGestureMoment(gestureKey, showCaption) {
+function normalizeEmojiRole(relationship) {
+  const role = String(relationship || "").toLowerCase();
+  if (role.includes("mummy") || role === "mother" || role === "maa") return "mummy";
+  if (role.includes("aunt")) return "aunty";
+  if (role === "papa" || role === "father") return "papa";
+  if (role.includes("uncle")) return "uncle";
+  return "";
+}
+
+function roleEmojiUrl(gestureKey, relationship) {
+  const role = normalizeEmojiRole(relationship);
+  const file = role && roleEmojiFiles[role] && roleEmojiFiles[role][gestureKey];
+  return file ? new URL(file, roleEmojiBase).href : "";
+}
+
+function renderGestureMoment(gestureKey, showCaption, relationship) {
   if (!Object.prototype.hasOwnProperty.call(gestureDetails, gestureKey)) return "";
   const gesture = gestureDetails[gestureKey];
-  const artwork = gestureImages[gestureKey]
-    ? '<img class="gesture-art gesture-photo" src="' + gestureImages[gestureKey] + '" alt="" loading="lazy" decoding="async" draggable="false">'
+  const customImage = roleEmojiUrl(gestureKey, relationship);
+  const artwork = customImage
+    ? '<img class="gesture-art gesture-photo gesture-photo--role" src="' + customImage + '" alt="" loading="lazy" decoding="async" draggable="false">'
     : gesture.svg;
   const caption = showCaption === false
     ? ""
@@ -385,18 +408,19 @@ function renderGesturePicker(kind, selectedKey, greetingId) {
         ' data-gesture-choice="' + key + '" data-gesture-type="' + kind + '"' +
         (greetingId ? ' data-greeting-id="' + escapeHTML(greetingId) + '"' : '') +
         ' aria-pressed="' + selected + '">' +
-        renderGestureMoment(key, false) +
+        renderGestureMoment(key, false, kind === "blessing" ? member.relationship : "") +
         '<span class="gesture-option-label">' + escapeHTML(gesture.label) + '</span>' +
       '</button>';
     }).join("") +
   '</div>';
 }
 
-function renderGestureMark(gestureKey) {
+function renderGestureMark(gestureKey, relationship) {
   if (!Object.prototype.hasOwnProperty.call(gestureDetails, gestureKey)) return "";
   const gesture = gestureDetails[gestureKey];
+  const customImage = roleEmojiUrl(gestureKey, relationship);
   return '<span class="gesture-inline" role="img" aria-label="' + escapeHTML(gesture.description) + '">' +
-    gesture.svg + "</span>";
+    (customImage ? '<img class="gesture-art gesture-photo gesture-photo--role" src="' + customImage + '" alt="" loading="lazy" decoding="async">' : gesture.svg) + "</span>";
 }
 
 function formatTime(timestamp) {
@@ -525,7 +549,7 @@ function renderConnectionTimeline() {
 
         const relativeLabel = relative.relationship + " " + relative.display_name;
         if (reply.status === "blessed") {
-          return '<li><div class="broadcast-reply-line">' + renderGestureMark(reply.blessing_gesture) +
+          return '<li><div class="broadcast-reply-line">' + renderGestureMark(reply.blessing_gesture, relative.relationship) +
             '<span><strong>' + escapeHTML(relativeLabel) + ' has blessed you with:</strong> ' +
             escapeHTML(reply.blessing) + "</span></div></li>";
         }
@@ -554,7 +578,7 @@ function renderConnectionTimeline() {
       : "Your greeting · to " + greeting.recipient;
     const statusClass = isBlessed ? "blessed" : "";
     const blessing = isBlessed
-      ? '<div class="blessing-response">' + renderGestureMoment(greeting.blessing_gesture) +
+      ? '<div class="blessing-response">' + renderGestureMoment(greeting.blessing_gesture, undefined, member.role === "parent" ? member.relationship : (familyMembers.find(function (person) { return person.user_id === greeting.recipient_user_id; }) || {}).relationship) +
         '<div class="blessing-preview">' + escapeHTML(greeting.blessing) + "</div></div>"
       : "";
     const avatar = member.role === "parent" ? "A" : "♡";
@@ -605,7 +629,7 @@ function renderInboxCard(greeting) {
       "</form>"
     : "";
   const sentBlessing = greeting.status === "blessed"
-    ? '<div class="blessing-response">' + renderGestureMoment(greeting.blessing_gesture) +
+    ? '<div class="blessing-response">' + renderGestureMoment(greeting.blessing_gesture, undefined, member.relationship) +
       '<div class="blessing-sent">' + escapeHTML(greeting.blessing) + "</div></div>"
     : "";
 
