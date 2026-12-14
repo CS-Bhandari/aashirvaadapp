@@ -207,17 +207,18 @@ const gestureDetails = {
   },
 };
 
+const gestureAssetBase = new URL("assets/gestures/", document.currentScript.src).href;
 const gestureImages = {
-  namaste: "assets/gestures/namaste.webp",
-  standing_namaste: "assets/gestures/standing-namaste.webp",
-  pranam: "assets/gestures/pranam.webp",
-  blessing_hand: "assets/gestures/blessing-hand.webp",
-  hug: "assets/gestures/warm-hug.webp",
-  pat_back: "assets/gestures/pat-on-back.webp",
-  need_permission: "assets/gestures/need-permission.webp",
-  all_the_best: "assets/gestures/all-the-best.webp",
-  meal_checkin: "assets/gestures/meal-check-in.webp",
-  permission_granted: "assets/gestures/permission-granted.webp",
+  namaste: gestureAssetBase + "namaste.webp",
+  standing_namaste: gestureAssetBase + "standing-namaste.webp",
+  pranam: gestureAssetBase + "pranam.webp",
+  blessing_hand: gestureAssetBase + "blessing-hand.webp",
+  hug: gestureAssetBase + "warm-hug.webp",
+  pat_back: gestureAssetBase + "pat-on-back.webp",
+  need_permission: gestureAssetBase + "need-permission.webp",
+  all_the_best: gestureAssetBase + "all-the-best.webp",
+  meal_checkin: gestureAssetBase + "meal-check-in.webp",
+  permission_granted: gestureAssetBase + "permission-granted.webp",
 };
 
 const screens = {
@@ -351,6 +352,26 @@ function observeGestureMoments(root) {
   }
   moments.forEach(function (moment) { gestureObserver.observe(moment); });
 }
+
+document.addEventListener("error", function (event) {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.classList.contains("gesture-photo")) return;
+
+  const moment = image.closest(".gesture-moment");
+  const gestureClass = moment && Array.from(moment.classList).find(function (className) {
+    return className.indexOf("gesture-moment--") === 0;
+  });
+  const gestureKey = gestureClass ? gestureClass.slice("gesture-moment--".length) : "";
+  const fallbackSvg = gestureDetails[gestureKey] && gestureDetails[gestureKey].svg;
+  if (!fallbackSvg) {
+    image.remove();
+    return;
+  }
+
+  const template = document.createElement("template");
+  template.innerHTML = fallbackSvg;
+  image.replaceWith(template.content.firstElementChild);
+}, true);
 
 function renderGesturePicker(kind, selectedKey, greetingId) {
   const keys = kind === "greeting"
