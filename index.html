@@ -19,6 +19,7 @@
         <div class="account-controls">
           <span id="inbox-count" class="inbox-count" aria-label="Pending greetings" hidden>0</span>
           <span id="account-email" class="account-email" hidden></span>
+          <button id="account-settings-button" class="reset-button" type="button" hidden>Settings</button>
           <button id="signout-button" class="reset-button" type="button" hidden>Sign out</button>
         </div>
       </header>
@@ -156,6 +157,20 @@
         <p>A greeting to bring family closer.</p>
       </footer>
     </div>
+  <dialog id="account-settings-dialog" class="account-settings-dialog" aria-labelledby="account-settings-heading">
+    <div class="account-settings-content">
+      <div class="dialog-heading-row">
+        <h2 id="account-settings-heading">Account settings</h2>
+        <button id="close-account-settings" class="reset-button" type="button">Close</button>
+      </div>
+      <p class="panel-description">You can permanently delete your Aashirvaad account here. You can sign in again with this email later and choose a different role.</p>
+      <div id="delete-account-warning" class="delete-account-warning"></div>
+      <p id="delete-account-message" class="screen-message" role="status" hidden></p>
+      <div class="dialog-actions">
+        <button id="delete-account-button" class="destructive-button" type="button">Delete my account</button>
+      </div>
+    </div>
+  </dialog>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </body>
 </html>

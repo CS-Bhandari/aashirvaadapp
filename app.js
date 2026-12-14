@@ -246,6 +246,10 @@ const inviteBanner = document.querySelector("#invite-banner");
 const inviteCodeDisplay = document.querySelector("#invite-code-display");
 const copyInviteButton = document.querySelector("#copy-invite-button");
 const createInviteButton = document.querySelector("#create-invite-button");
+const accountSettingsButton = document.querySelector("#account-settings-button");
+const accountSettingsDialog = document.querySelector("#account-settings-dialog");
+const deleteAccountButton = document.querySelector("#delete-account-button");
+const HISTORY_PAGE_SIZE = 5;
 
 let supabaseClient = null;
 let session = null;
@@ -262,6 +266,13 @@ const blessingDrafts = new Map();
 const blessingGestureDrafts = new Map();
 let selectedGreetingGesture = "namaste";
 let gestureObserver = null;
+let historyTotal = 0;
+let historyRows = [];
+let historyPage = 0;
+let historyOpen = false;
+let historyLoading = false;
+let historyError = "";
+let historyRequestVersion = 0;
 
 function showScreen(name) {
   Object.entries(screens).forEach(function (entry) {
@@ -423,10 +434,17 @@ function renderGestureMark(gestureKey, relationship) {
 }
 
 function formatTime(timestamp) {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
     hour: "numeric",
     minute: "2-digit",
-  }).format(new Date(timestamp));
+    timeZoneName: "short",
+  }).format(date);
 }
 
 function parentNames() {
@@ -647,6 +665,80 @@ function renderInboxCard(greeting) {
   "</article>";
 }
 
+function renderHistorySection() {
+  if (member.role !== "parent" || historyTotal === 0) return "";
+
+  const pageCount = Math.ceil(historyTotal / HISTORY_PAGE_SIZE);
+  let content = "";
+  if (historyLoading) {
+    content = '<div class="history-state" role="status">Loading previous blessings…</div>';
+  } else if (historyError) {
+    content = '<div class="history-state history-state--error" role="alert">' + escapeHTML(historyError) +
+      ' <button class="history-retry" type="button" data-history-retry>Try again</button></div>';
+  } else if (historyRows.length) {
+    content = '<div class="history-list">' + historyRows.map(renderInboxCard).join("") + '</div>';
+  } else {
+    content = '<div class="history-state">No previous blessings on this page.</div>';
+  }
+
+  const pagination = pageCount > 1
+    ? '<nav class="history-pagination" aria-label="Blessing history pages">' +
+        '<button class="secondary-button history-page-button" type="button" data-history-page="' + (historyPage - 1) + '"' +
+          (historyPage === 0 || historyLoading ? " disabled" : "") + '>Previous</button>' +
+        '<span>Page ' + (historyPage + 1) + ' of ' + pageCount + '</span>' +
+        '<button class="secondary-button history-page-button" type="button" data-history-page="' + (historyPage + 1) + '"' +
+          (historyPage >= pageCount - 1 || historyLoading ? " disabled" : "") + '>Next</button>' +
+      '</nav>'
+    : "";
+
+  return '<details class="inbox-history" id="inbox-history"' + (historyOpen ? " open" : "") + '>' +
+      '<summary data-history-toggle><span>History · previous blessings</span><span class="history-count">' + historyTotal + '</span></summary>' +
+      '<div class="history-content">' + content + pagination + '</div>' +
+    '</details>';
+}
+
+async function loadHistoryPage(page) {
+  if (!member || member.role !== "parent") return;
+  const pageCount = Math.ceil(historyTotal / HISTORY_PAGE_SIZE);
+  historyPage = Math.max(0, Math.min(Number(page) || 0, Math.max(0, pageCount - 1)));
+  historyOpen = true;
+  historyRows = [];
+  historyError = "";
+  historyLoading = historyTotal > 0;
+  const requestVersion = ++historyRequestVersion;
+  render();
+
+  if (!historyTotal) {
+    historyLoading = false;
+    render();
+    return;
+  }
+
+  const start = historyPage * HISTORY_PAGE_SIZE;
+  const result = await supabaseClient
+    .from("greetings")
+    .select("id,family_id,sender_id,recipient,recipient_user_id,broadcast_id,greeting,greeting_gesture,status,blessing,blessing_gesture,created_at,accepted_at,blessed_at", { count: "exact" })
+    .eq("family_id", member.family_id)
+    .eq("status", "blessed")
+    .order("created_at", { ascending: false })
+    .range(start, start + HISTORY_PAGE_SIZE - 1);
+
+  if (requestVersion !== historyRequestVersion) return;
+  historyLoading = false;
+  if (result.error) {
+    historyError = "Could not load this page of history. " + result.error.message;
+  } else {
+    historyTotal = result.count ?? historyTotal;
+    const lastPage = Math.max(0, Math.ceil(historyTotal / HISTORY_PAGE_SIZE) - 1);
+    if (historyPage > lastPage) {
+      await loadHistoryPage(lastPage);
+      return;
+    }
+    historyRows = result.data || [];
+  }
+  render();
+}
+
 function render() {
   if (!member) return;
 
@@ -661,6 +753,7 @@ function render() {
   document.querySelector("#account-email").textContent = session.user.email || "";
   document.querySelector("#account-email").hidden = false;
   document.querySelector("#signout-button").hidden = false;
+  accountSettingsButton.hidden = false;
   updateConnectionName();
 
   const counter = document.querySelector("#inbox-count");
@@ -679,33 +772,20 @@ function render() {
       ? ordered.map(renderInboxCard).join("")
       : '<div class="inbox-empty"><strong>No greetings yet.</strong>When your child sends a greeting, it will appear here.</div>';
   } else {
-    const historyWasOpen = Boolean(document.querySelector("#inbox-history")?.open);
     const needsResponse = ordered.filter(function (greeting) { return greeting.status !== "blessed"; }).reverse();
-    const history = ordered.filter(function (greeting) { return greeting.status === "blessed"; });
     const currentCards = needsResponse.length
       ? (needsResponse.length > 1
           ? '<p class="queue-note">' + needsResponse.length + ' greetings waiting · shown one at a time</p>'
           : "") + renderInboxCard(needsResponse[0])
-      : history.length
+      : historyTotal
         ? '<div class="inbox-empty caught-up-message"><strong>You’re all caught up</strong><span>Every greeting has received a response. New greetings will appear here.</span></div>'
         : '<div class="inbox-empty caught-up-message"><strong>No greetings yet</strong><span>When your child sends a greeting, it will appear here.</span></div>';
-    const historySection = history.length
-      ? '<details class="inbox-history" id="inbox-history">' +
-          '<summary><span>History · previous blessings</span><span class="history-count">' + history.length + '</span></summary>' +
-          '<div class="history-list">' + history.map(renderInboxCard).join("") + '</div>' +
-        '</details>'
-      : "";
 
     inboxList.innerHTML =
       '<section class="inbox-queue" aria-labelledby="inbox-queue-heading">' +
         '<h2 class="inbox-queue-heading" id="inbox-queue-heading">Needs your response</h2>' +
         '<div class="inbox-queue-list">' + currentCards + '</div>' +
-      '</section>' + historySection;
-
-    if (historyWasOpen) {
-      const historyDetails = document.querySelector("#inbox-history");
-      if (historyDetails) historyDetails.open = true;
-    }
+      '</section>' + renderHistorySection();
   }
   observeGestureMoments(inboxList);
   greetingCount.textContent = greetingField.value.length + " / 240";
@@ -731,23 +811,52 @@ function showAppMessage(message, isError) {
 async function fetchWorkspaceData() {
   if (!member) return;
 
+  const greetingsQuery = supabaseClient
+    .from("greetings")
+    .select("id,family_id,sender_id,recipient,recipient_user_id,broadcast_id,greeting,greeting_gesture,status,blessing,blessing_gesture,created_at,accepted_at,blessed_at")
+    .eq("family_id", member.family_id)
+    .order("created_at", { ascending: false });
+  const historyCountQuery = member.role === "parent"
+    ? supabaseClient
+        .from("greetings")
+        .select("id", { count: "exact", head: true })
+        .eq("family_id", member.family_id)
+        .eq("status", "blessed")
+    : Promise.resolve({ data: null, error: null, count: 0 });
+
   const results = await Promise.all([
     supabaseClient
       .from("family_members")
       .select("family_id,user_id,role,display_name,relationship,created_at")
       .eq("family_id", member.family_id),
-    supabaseClient
-      .from("greetings")
-      .select("id,family_id,sender_id,recipient,recipient_user_id,broadcast_id,greeting,greeting_gesture,status,blessing,blessing_gesture,created_at,accepted_at,blessed_at")
-      .eq("family_id", member.family_id)
-      .order("created_at", { ascending: false }),
+    member.role === "parent" ? greetingsQuery.neq("status", "blessed") : greetingsQuery,
+    historyCountQuery,
   ]);
 
   if (results[0].error) throw results[0].error;
   if (results[1].error) throw results[1].error;
+  if (results[2].error) throw results[2].error;
   familyMembers = results[0].data || [];
   greetings = results[1].data || [];
+  if (member.role === "parent") {
+    historyTotal = results[2].count || 0;
+    const lastPage = Math.max(0, Math.ceil(historyTotal / HISTORY_PAGE_SIZE) - 1);
+    historyPage = Math.min(historyPage, lastPage);
+    if (!historyTotal) historyOpen = false;
+    historyRows = [];
+    historyError = "";
+    historyLoading = historyOpen && historyTotal > 0;
+  } else {
+    historyTotal = 0;
+    historyRows = [];
+    historyOpen = false;
+    historyLoading = false;
+    historyError = "";
+  }
   render();
+  if (member.role === "parent" && historyOpen && historyTotal > 0) {
+    await loadHistoryPage(historyPage);
+  }
 }
 
 async function refreshWorkspaceData() {
@@ -804,6 +913,13 @@ async function routeForSession(activeSession) {
     member = null;
     familyMembers = [];
     greetings = [];
+    historyTotal = 0;
+    historyRows = [];
+    historyPage = 0;
+    historyOpen = false;
+    historyLoading = false;
+    historyError = "";
+    historyRequestVersion += 1;
     inviteCode = "";
     blessingDrafts.clear();
     blessingGestureDrafts.clear();
@@ -819,6 +935,7 @@ async function routeForSession(activeSession) {
     stopRealtime();
     document.querySelector("#account-email").hidden = true;
     document.querySelector("#signout-button").hidden = true;
+    accountSettingsButton.hidden = true;
     showScreen("auth");
     return;
   }
@@ -826,6 +943,7 @@ async function routeForSession(activeSession) {
   document.querySelector("#account-email").textContent = session.user.email || "";
   document.querySelector("#account-email").hidden = false;
   document.querySelector("#signout-button").hidden = false;
+  accountSettingsButton.hidden = false;
   showScreen("loading");
 
   const result = await supabaseClient
@@ -1011,6 +1129,70 @@ copyInviteButton.addEventListener("click", async function () {
   }
 });
 
+accountSettingsButton.addEventListener("click", function () {
+  const warning = document.querySelector("#delete-account-warning");
+  const message = document.querySelector("#delete-account-message");
+  if (member && member.role === "student") {
+    warning.textContent = "Deleting your student account also deletes this family’s greetings, blessings, invitations, and connections. Your relatives’ separate sign-in accounts will remain, but they will no longer be connected to this family.";
+  } else if (member && member.role === "parent") {
+    warning.textContent = "Deleting your relative account removes your family connection and the greetings and blessings associated with your account. The student’s and other relatives’ sign-in accounts remain.";
+  } else {
+    warning.textContent = "Deleting this account removes its sign-in and any Aashirvaad records linked to it.";
+  }
+  setMessage(message, "");
+  accountSettingsDialog.showModal();
+});
+
+document.querySelector("#close-account-settings").addEventListener("click", function () {
+  accountSettingsDialog.close();
+});
+
+accountSettingsDialog.addEventListener("click", function (event) {
+  if (event.target === accountSettingsDialog) accountSettingsDialog.close();
+});
+
+deleteAccountButton.addEventListener("click", async function () {
+  if (!supabaseClient || !session || !session.user) return;
+  const email = session.user.email || "this account";
+  const isStudent = member && member.role === "student";
+  const detail = isStudent
+    ? "This will also remove the family, its greetings and blessings, invitations, and connections. Relatives’ separate sign-in accounts will remain."
+    : "This will remove the account’s family connection and its associated greetings and blessings.";
+  if (!window.confirm("Permanently delete " + email + "?\n\n" + detail + "\n\nYou can sign in again with this email later.")) return;
+
+  const message = document.querySelector("#delete-account-message");
+  deleteAccountButton.disabled = true;
+  deleteAccountButton.textContent = "Deleting…";
+  setMessage(message, "Deleting your account and its Aashirvaad records…");
+
+  try {
+    const result = await supabaseClient.functions.invoke("delete-account", { method: "POST" });
+    if (result.error || !result.data || result.data.ok !== true) {
+      let detailMessage = result.error ? result.error.message : (result.data && result.data.error) || "The deletion function did not confirm completion.";
+      if (result.error && result.error.context instanceof Response) {
+        try {
+          const body = await result.error.context.clone().json();
+          detailMessage = body.error || body.message || detailMessage;
+        } catch {
+          // Keep the SDK's readable error when the response has no JSON body.
+        }
+      }
+      setMessage(message, "Account deletion failed. " + detailMessage + " Make sure the delete-account Edge Function is deployed in Supabase.", true);
+      deleteAccountButton.disabled = false;
+      deleteAccountButton.textContent = "Delete my account";
+      return;
+    }
+
+    setMessage(message, "Account deleted. Signing out…");
+    await supabaseClient.auth.signOut({ scope: "local" });
+    window.location.replace(window.location.pathname);
+  } catch (error) {
+    setMessage(message, "Account deletion failed. " + (error.message || "Please try again.") + " Make sure the delete-account Edge Function is deployed in Supabase.", true);
+    deleteAccountButton.disabled = false;
+    deleteAccountButton.textContent = "Delete my account";
+  }
+});
+
 document.querySelector("#signout-button").addEventListener("click", async function () {
   if (!supabaseClient) return;
   const result = await supabaseClient.auth.signOut();
@@ -1066,6 +1248,35 @@ document.querySelector("#greeting-form").addEventListener("submit", async functi
 });
 
 inboxList.addEventListener("click", async function (event) {
+  const historySummary = event.target.closest("[data-history-toggle]");
+  if (historySummary) {
+    event.preventDefault();
+    historyOpen = !historyOpen;
+    historyRequestVersion += 1;
+    if (!historyOpen) {
+      historyRows = [];
+      historyLoading = false;
+      historyError = "";
+      render();
+    } else {
+      historyPage = 0;
+      loadHistoryPage(historyPage);
+    }
+    return;
+  }
+
+  const historyPageButton = event.target.closest("[data-history-page]");
+  if (historyPageButton) {
+    loadHistoryPage(historyPageButton.dataset.historyPage);
+    return;
+  }
+
+  const historyRetryButton = event.target.closest("[data-history-retry]");
+  if (historyRetryButton) {
+    loadHistoryPage(historyPage);
+    return;
+  }
+
   const gestureChoice = event.target.closest("[data-gesture-choice][data-gesture-type='blessing']");
   if (gestureChoice) {
     const greetingId = gestureChoice.dataset.greetingId;

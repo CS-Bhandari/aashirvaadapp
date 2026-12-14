@@ -47,9 +47,19 @@ If you will also test with a local web server, add that exact local address to t
 
 ## 5. Publish the updated frontend
 
-First run `supabase/migrations/20261214_add_gesture_choices.sql` in the existing Supabase project's SQL Editor. Then commit and push the updated `index.html`, `styles.css`, `app.js`, migration file, and this setup guide to the repository's `main` branch. GitHub Pages serves the frontend; the SQL migration must be applied separately in Supabase. Keep the existing `supabase-config.js` project settings unchanged.
+First run `supabase/migrations/20261214_add_gesture_choices.sql` in the existing Supabase project's SQL Editor. Then commit and push the updated `index.html`, `styles.css`, `app.js`, `supabase/config.toml`, `supabase/functions/delete-account/index.ts`, and this setup guide to the repository's `main` branch. GitHub Pages serves the frontend; the Edge Function must also be deployed separately in Supabase. Keep the existing `supabase-config.js` project settings unchanged.
 
-## 6. Try it with two accounts
+## 6. Deploy account deletion
+
+Account deletion uses a Supabase Edge Function because the Auth admin delete operation must run on a trusted server. The browser sends the current user's session token; the function validates that token and deletes only that signed-in account. Its database records are removed through the existing `ON DELETE CASCADE` relationships. Deleting a student account removes that family and disconnects relatives; it does not delete relatives' separate sign-in accounts.
+
+After publishing the frontend files, deploy `supabase/functions/delete-account/index.ts` as an Edge Function named `delete-account` in the same Supabase project. In the Supabase Dashboard, open **Edge Functions**, create the function, paste the file contents into its editor, and deploy it. See the [Supabase Dashboard quickstart](https://supabase.com/docs/guides/functions/quickstart-dashboard) for the dashboard steps.
+
+This function checks the bearer token itself with Supabase Auth, so turn off **Verify JWT** for this function in its Dashboard settings. The same setting is recorded in `supabase/config.toml` for CLI deployments. It uses Supabase's injected publishable and secret keys; never copy a secret or service-role key into `supabase-config.js` or the browser code.
+
+Only after the function is deployed will **Settings → Delete my account** work in the app. Deletion is permanent. Student deletion also removes that family's greetings, blessings, invites, and connections. Relative deletion removes that relative's membership and associated greetings/blessings, while the student's and other relatives' accounts remain. The user can then sign in again with the same email and choose a role during setup.
+
+## 7. Try it with two accounts
 
 1. Open the published app and enter the student's email address.
 2. Open the email sign-in link on that same device.
