@@ -14,6 +14,8 @@ For the existing Aashirvaad project where the first gesture preview already work
 
 After that initial gesture migration has been applied, run `supabase/migrations/20261214_expand_gesture_choices.sql` to enable the newer gesture choices below. This only updates the allowed gesture keys; it keeps all existing greeting and blessing records.
 
+For the personalized relative connections view, run `supabase/migrations/20261214_limit_relative_family_visibility.sql`. Students retain visibility of all family members; each relative can see their own membership and the student's membership only.
+
 Keep the `private` database schema out of the Data API's exposed schemas. The browser calls small functions in `public`; those functions call the protected routines in `private`.
 
 Students can choose **Namaste**, **Standing namaste**, **Touching feet**, **Yes**, **No**, or **Need permission** for each greeting. Relatives can choose **Blessing hand**, **Warm hug**, **Pat on the back**, **All the best**, **Meal check-in**, or **Permission granted** for each blessing. The chosen animation and text are saved together and visible on the other family members' views. The original **Namaste** and **Blessing hand** choices remain the defaults.

@@ -306,10 +306,14 @@ function getSenderName(greeting) {
 function updateConnectionName() {
   const parents = parentNames();
   const familyName = document.querySelector("#family-name");
+  const connectionTitle = document.querySelector("#connection-title");
 
   if (member.role === "parent") {
-    familyName.textContent = studentName() + " and " + (parents.join(" & ") || member.display_name);
+    connectionTitle.textContent = "YOUR CONNECTION";
+    const relativeName = member.display_name + (member.relationship ? " (" + member.relationship + ")" : "");
+    familyName.textContent = studentName() + " and " + relativeName;
   } else {
+    connectionTitle.textContent = "YOUR CONNECTIONS";
     familyName.textContent = parents.length
       ? studentName() + " and " + parents.join(" & ")
       : studentName() + " · parent not connected yet";
