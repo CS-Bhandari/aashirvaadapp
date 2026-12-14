@@ -189,6 +189,18 @@ textarea::placeholder { color: #59665c; }
 .gesture-choice .gesture-moment { width: 84px; min-height: 90px; flex-basis: 84px; padding: 4px; }
 #greeting-gesture-preview .gesture-art,
 .gesture-choice .gesture-art { width: 62px; height: 62px; }
+.namaste-person { transform-box: fill-box; transform-origin: center bottom; animation: gentle-namaste-bow 1.35s ease-in-out 1 both; }
+.blessing-raised-arm { transform-box: view-box; transform-origin: 54px 48px; animation: blessing-hand-raise 1.2s ease-in-out 1 both; }
+@keyframes gentle-namaste-bow {
+  0%, 100% { transform: rotate(0deg); }
+  32% { transform: rotate(6deg); }
+  60% { transform: rotate(3deg); }
+}
+@keyframes blessing-hand-raise {
+  0% { transform: rotate(8deg) translateY(5px); }
+  55% { transform: rotate(-5deg) translateY(-1px); }
+  100% { transform: rotate(0deg) translateY(0); }
+}
 
 .primary-button, .accept-button, .blessing-send {
   width: 100%;
@@ -310,6 +322,7 @@ textarea::placeholder { color: #59665c; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  .namaste-person, .blessing-raised-arm { animation: none !important; }
 }
 
 .account-controls { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
