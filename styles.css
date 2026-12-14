@@ -220,7 +220,7 @@ textarea::placeholder { color: #735a47; }
   content: "";
   opacity: .42;
   transform: translate(-50%, -50%) scale(.9);
-  animation: gesture-aura 2.1s ease-in-out 1 both;
+  animation: gesture-aura 2.8s ease-in-out infinite;
 }
 .gesture-moment--namaste, .gesture-moment--standing_namaste, .gesture-moment--pranam { border-color: #e8c38d; background: radial-gradient(circle at 50% 45%, #fffefa, #fff1d9); }
 .gesture-moment--blessing_hand, .gesture-moment--permission_granted, .gesture-moment--yes { border-color: #c5d6a4; background: radial-gradient(circle at 50% 45%, #fffefa, #edf6df); }
@@ -228,28 +228,39 @@ textarea::placeholder { color: #735a47; }
 .gesture-moment--no { border-color: #e5b9b0; background: radial-gradient(circle at 50% 45%, #fffefa, #fbe9e5); }
 .gesture-moment--all_the_best, .gesture-moment--meal_checkin { border-color: #f0cf86; background: radial-gradient(circle at 50% 45%, #fffefa, #fff2cf); }
 .gesture-art { position: relative; z-index: 1; display: block; width: 128px; height: 128px; overflow: visible; filter: drop-shadow(0 4px 3px rgba(104, 64, 37, .12)); }
+.gesture-photo { object-fit: contain; object-position: center bottom; }
 .gesture-caption { position: relative; z-index: 1; color: #51331f; font-size: 17px; font-weight: 700; line-height: 1.2; text-align: center; }
 .gesture-option .gesture-moment { width: 100px; min-height: 108px; flex: 0 0 100px; padding: 4px; border-radius: 15px; }
 .gesture-option .gesture-art { width: 80px; height: 80px; }
 .gesture-option .gesture-caption { font-size: 13px; }
-.gesture-option .gesture-art * { animation-play-state: paused; }
-.gesture-option:hover .gesture-art *, .gesture-option.is-selected .gesture-art * { animation-play-state: running; }
-.gesture-option .gesture-moment::before { animation-play-state: paused; }
-.gesture-option:hover .gesture-moment::before, .gesture-option.is-selected .gesture-moment::before { animation-play-state: running; }
-.namaste-person { transform-box: fill-box; transform-origin: center bottom; animation: respectful-bow 1.7s ease-in-out 2 both; }
-.standing-person { transform-box: fill-box; transform-origin: center bottom; animation: standing-greeting 1.4s ease-in-out 2 both; }
-.pranam-bowing-person { transform-box: view-box; transform-origin: 30px 46px; animation: pranam-lower 1.5s ease-in-out 2 both; }
-.blessing-raised-arm { transform-box: view-box; transform-origin: 54px 48px; animation: blessing-hand-raise 1.1s ease-in-out 2 both; }
-.blessing-rays { transform-box: fill-box; transform-origin: center; animation: rays-glow 1.2s ease-in-out 2 both; }
-.hugging-people { transform-box: fill-box; transform-origin: center bottom; animation: warm-hug 1.5s ease-in-out 2 both; }
-.hug-heart { transform-box: fill-box; transform-origin: center; animation: heart-beat .7s ease-in-out 3 both; }
-.patting-hand { transform-box: view-box; transform-origin: 61px 54px; animation: gentle-pat .72s ease-in-out 3 both; }
-.all-best-person { transform-box: fill-box; transform-origin: center bottom; animation: best-wishes-bounce 1.2s ease-in-out 2 both; }
-.all-best-stars { transform-box: fill-box; transform-origin: center; animation: best-wishes-sparkle 1s ease-in-out 2 both; }
-.meal-steam { animation: meal-steam-rise 1.4s ease-in-out 2 both; }
-.permission-check, .yes-check { transform-box: fill-box; transform-origin: center; animation: approval-pop .75s cubic-bezier(.2, .9, .25, 1.2) 2 both; }
-.no-mark { transform-box: fill-box; transform-origin: center; animation: gentle-no .7s ease-in-out 2 both; }
-.permission-raised-hand { transform-box: view-box; transform-origin: 66px 44px; animation: asking-hand-wave .9s ease-in-out 2 both; }
+.gesture-art, .gesture-art *, .gesture-moment::before { animation-play-state: paused; }
+.gesture-moment.is-in-view .gesture-art,
+.gesture-moment.is-in-view .gesture-art *,
+.gesture-moment.is-in-view::before { animation-play-state: running; }
+.namaste-person { transform-box: fill-box; transform-origin: center bottom; animation: respectful-bow 2.4s ease-in-out infinite; }
+.standing-person { transform-box: fill-box; transform-origin: center bottom; animation: standing-greeting 2.8s ease-in-out infinite; }
+.pranam-bowing-person { transform-box: view-box; transform-origin: 30px 46px; animation: pranam-lower 2.5s ease-in-out infinite; }
+.blessing-raised-arm { transform-box: view-box; transform-origin: 54px 48px; animation: blessing-hand-raise 2.3s ease-in-out infinite; }
+.blessing-rays { transform-box: fill-box; transform-origin: center; animation: rays-glow 2.2s ease-in-out infinite; }
+.hugging-people { transform-box: fill-box; transform-origin: center bottom; animation: warm-hug 2.8s ease-in-out infinite; }
+.hug-heart { transform-box: fill-box; transform-origin: center; animation: heart-beat 1.8s ease-in-out infinite; }
+.patting-hand { transform-box: view-box; transform-origin: 61px 54px; animation: gentle-pat 1.8s ease-in-out infinite; }
+.all-best-person { transform-box: fill-box; transform-origin: center bottom; animation: best-wishes-bounce 2.2s ease-in-out infinite; }
+.all-best-stars { transform-box: fill-box; transform-origin: center; animation: best-wishes-sparkle 2s ease-in-out infinite; }
+.meal-steam { animation: meal-steam-rise 2.2s ease-in-out infinite; }
+.permission-check, .yes-check { transform-box: fill-box; transform-origin: center; animation: approval-pop 1.8s ease-in-out infinite; }
+.no-mark { transform-box: fill-box; transform-origin: center; animation: gentle-no 2s ease-in-out infinite; }
+.permission-raised-hand { transform-box: view-box; transform-origin: 66px 44px; animation: asking-hand-wave 2.2s ease-in-out infinite; }
+.gesture-moment--namaste .gesture-photo { transform-origin: center bottom; animation: photo-bow 2.5s ease-in-out infinite; }
+.gesture-moment--standing_namaste .gesture-photo { transform-origin: center bottom; animation: photo-breathe 2.8s ease-in-out infinite; }
+.gesture-moment--pranam .gesture-photo { transform-origin: 38% 82%; animation: photo-pranam 2.6s ease-in-out infinite; }
+.gesture-moment--blessing_hand .gesture-photo { transform-origin: 67% 40%; animation: photo-blessing 2.4s ease-in-out infinite; }
+.gesture-moment--hug .gesture-photo { transform-origin: center bottom; animation: photo-hug 2.8s ease-in-out infinite; }
+.gesture-moment--pat_back .gesture-photo { transform-origin: 60% 48%; animation: photo-pat 1.9s ease-in-out infinite; }
+.gesture-moment--need_permission .gesture-photo { transform-origin: 65% 32%; animation: photo-ask 2.2s ease-in-out infinite; }
+.gesture-moment--all_the_best .gesture-photo { transform-origin: center bottom; animation: photo-cheer 2.2s ease-in-out infinite; }
+.gesture-moment--meal_checkin .gesture-photo { transform-origin: center bottom; animation: photo-offer 2.5s ease-in-out infinite; }
+.gesture-moment--permission_granted .gesture-photo { transform-origin: center bottom; animation: photo-approve 2.1s ease-in-out infinite; }
 @keyframes gesture-aura { 0%, 100% { transform: translate(-50%, -50%) scale(.9); opacity: .42; } 50% { transform: translate(-50%, -50%) scale(1.08); opacity: .9; } }
 @keyframes respectful-bow { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(9deg); } 56% { transform: rotate(4deg); } 78% { transform: rotate(7deg); } }
 @keyframes blessing-hand-raise { 0%, 100% { transform: rotate(0deg) translateY(0); } 34% { transform: rotate(-12deg) translateY(-4px); } 70% { transform: rotate(5deg) translateY(1px); } }
@@ -265,6 +276,16 @@ textarea::placeholder { color: #735a47; }
 @keyframes approval-pop { 0% { transform: scale(.7); } 72% { transform: scale(1.15); } 100% { transform: scale(1); } }
 @keyframes gentle-no { 0%, 100% { transform: rotate(0); } 25%, 75% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
 @keyframes asking-hand-wave { 0%, 100% { transform: rotate(0); } 45% { transform: rotate(-12deg); } }
+@keyframes photo-bow { 0%, 100% { transform: rotate(0) translateY(0); } 34% { transform: rotate(2deg) translateY(1px); } 58% { transform: rotate(.5deg) translateY(0); } }
+@keyframes photo-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.018); } }
+@keyframes photo-pranam { 0%, 100% { transform: rotate(0) translateY(0); } 34% { transform: rotate(1.6deg) translateY(2px); } 62% { transform: rotate(.3deg) translateY(0); } }
+@keyframes photo-blessing { 0%, 100% { transform: rotate(0) translateX(0); } 35%, 65% { transform: rotate(-1deg) translateX(1px); } }
+@keyframes photo-hug { 0%, 100% { transform: scale(1); } 42%, 64% { transform: scale(1.025); } }
+@keyframes photo-pat { 0%, 100% { transform: translateY(0); } 38%, 65% { transform: translateY(1.5px); } }
+@keyframes photo-ask { 0%, 100% { transform: rotate(0) translateY(0); } 42% { transform: rotate(-1.2deg) translateY(-1px); } }
+@keyframes photo-cheer { 0%, 100% { transform: translateY(0); } 34% { transform: translateY(-2px); } 56% { transform: translateY(0); } }
+@keyframes photo-offer { 0%, 100% { transform: rotate(0) translateY(0); } 50% { transform: rotate(-.8deg) translateY(-1px); } }
+@keyframes photo-approve { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-1px) scale(1.018); } }
 .parent-panel, .inbox-list { position: relative; }
 .celebration-effect { position: absolute; z-index: 4; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .celebration-effect--arrival { inset: -12px; }
@@ -282,7 +303,7 @@ textarea::placeholder { color: #735a47; }
   .namaste-person, .standing-person, .pranam-bowing-person, .blessing-raised-arm, .blessing-rays,
   .hugging-people, .hug-heart, .patting-hand, .all-best-person, .all-best-stars,
   .meal-steam, .permission-check, .yes-check, .no-mark, .permission-raised-hand,
-  .gesture-moment::before, .celebration-effect, .celebration-effect::before, .celebration-spark { animation: none !important; }
+  .gesture-photo, .gesture-moment::before, .celebration-effect, .celebration-effect::before, .celebration-spark { animation: none !important; }
 }
 
 .primary-button, .accept-button, .blessing-send {
@@ -431,7 +452,7 @@ textarea::placeholder { color: #735a47; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
   .namaste-person, .standing-person, .pranam-bowing-person, .blessing-raised-arm, .blessing-rays,
   .hugging-people, .hug-heart, .patting-hand, .all-best-person, .all-best-stars, .meal-steam,
-  .permission-check, .yes-check, .no-mark, .permission-raised-hand, .gesture-moment::before,
+  .permission-check, .yes-check, .no-mark, .permission-raised-hand, .gesture-photo, .gesture-moment::before,
   .celebration-effect::before, .celebration-spark { animation: none !important; }
   .celebration-effect { display: none !important; }
 }

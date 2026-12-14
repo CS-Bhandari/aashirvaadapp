@@ -207,6 +207,19 @@ const gestureDetails = {
   },
 };
 
+const gestureImages = {
+  namaste: "assets/gestures/namaste.webp",
+  standing_namaste: "assets/gestures/standing-namaste.webp",
+  pranam: "assets/gestures/pranam.webp",
+  blessing_hand: "assets/gestures/blessing-hand.webp",
+  hug: "assets/gestures/warm-hug.webp",
+  pat_back: "assets/gestures/pat-on-back.webp",
+  need_permission: "assets/gestures/need-permission.webp",
+  all_the_best: "assets/gestures/all-the-best.webp",
+  meal_checkin: "assets/gestures/meal-check-in.webp",
+  permission_granted: "assets/gestures/permission-granted.webp",
+};
+
 const screens = {
   config: document.querySelector("#config-view"),
   loading: document.querySelector("#loading-view"),
@@ -241,6 +254,7 @@ const arrivalCelebrations = new Set();
 const blessingDrafts = new Map();
 const blessingGestureDrafts = new Map();
 let selectedGreetingGesture = "namaste";
+let gestureObserver = null;
 
 function showScreen(name) {
   Object.entries(screens).forEach(function (entry) {
@@ -301,12 +315,41 @@ function escapeHTML(value) {
   });
 }
 
-function renderGestureMoment(gestureKey) {
+function renderGestureMoment(gestureKey, showCaption) {
   if (!Object.prototype.hasOwnProperty.call(gestureDetails, gestureKey)) return "";
   const gesture = gestureDetails[gestureKey];
+  const artwork = gestureImages[gestureKey]
+    ? '<img class="gesture-art gesture-photo" src="' + gestureImages[gestureKey] + '" alt="" loading="lazy" decoding="async" draggable="false">'
+    : gesture.svg;
+  const caption = showCaption === false
+    ? ""
+    : '<span class="gesture-caption">' + escapeHTML(gesture.label) + "</span>";
   return '<div class="gesture-moment gesture-moment--' + gestureKey + '" role="img" aria-label="' + escapeHTML(gesture.description) + '">' +
-    gesture.svg +
-    '<span class="gesture-caption">' + escapeHTML(gesture.label) + "</span></div>";
+    artwork + caption + "</div>";
+}
+
+function unobserveGestureMoments(root) {
+  if (!gestureObserver) return;
+  root.querySelectorAll(".gesture-moment").forEach(function (moment) {
+    gestureObserver.unobserve(moment);
+    moment.classList.remove("is-in-view");
+  });
+}
+
+function observeGestureMoments(root) {
+  const moments = root.querySelectorAll(".gesture-moment");
+  if (!("IntersectionObserver" in window)) {
+    moments.forEach(function (moment) { moment.classList.add("is-in-view"); });
+    return;
+  }
+  if (!gestureObserver) {
+    gestureObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        entry.target.classList.toggle("is-in-view", entry.isIntersecting && entry.intersectionRatio >= 0.12);
+      });
+    }, { threshold: [0, 0.12] });
+  }
+  moments.forEach(function (moment) { gestureObserver.observe(moment); });
 }
 
 function renderGesturePicker(kind, selectedKey, greetingId) {
@@ -321,7 +364,7 @@ function renderGesturePicker(kind, selectedKey, greetingId) {
         ' data-gesture-choice="' + key + '" data-gesture-type="' + kind + '"' +
         (greetingId ? ' data-greeting-id="' + escapeHTML(greetingId) + '"' : '') +
         ' aria-pressed="' + selected + '">' +
-        renderGestureMoment(key) +
+        renderGestureMoment(key, false) +
         '<span class="gesture-option-label">' + escapeHTML(gesture.label) + '</span>' +
       '</button>';
     }).join("") +
@@ -564,7 +607,9 @@ function render() {
   if (!member) return;
 
   const greetingPicker = document.querySelector("#greeting-gesture-options");
+  unobserveGestureMoments(greetingPicker);
   greetingPicker.innerHTML = renderGesturePicker("greeting", selectedGreetingGesture);
+  observeGestureMoments(greetingPicker);
 
   const isStudent = member.role === "student";
   studentView.hidden = !isStudent;
@@ -581,6 +626,7 @@ function render() {
   counter.hidden = isStudent || pendingCount() === 0;
 
   renderConnectionTimeline();
+  unobserveGestureMoments(inboxList);
   const ordered = greetings.slice().sort(function (first, second) {
     return new Date(second.created_at) - new Date(first.created_at);
   });
@@ -617,6 +663,7 @@ function render() {
       if (historyDetails) historyDetails.open = true;
     }
   }
+  observeGestureMoments(inboxList);
   greetingCount.textContent = greetingField.value.length + " / 240";
 
   if (inviteCode && !inviteBanner.hidden) {
@@ -930,8 +977,11 @@ document.querySelector("#greeting-form").addEventListener("click", function (eve
   const choice = event.target.closest("[data-gesture-choice][data-gesture-type='greeting']");
   if (!choice) return;
   selectedGreetingGesture = choice.dataset.gestureChoice;
-  document.querySelector("#greeting-gesture-options").innerHTML =
+  const picker = document.querySelector("#greeting-gesture-options");
+  unobserveGestureMoments(picker);
+  picker.innerHTML =
     renderGesturePicker("greeting", selectedGreetingGesture);
+  observeGestureMoments(picker);
   document.querySelector('#greeting-gesture-options [data-gesture-choice="' + CSS.escape(selectedGreetingGesture) + '"]').focus();
 });
 
@@ -978,7 +1028,9 @@ inboxList.addEventListener("click", async function (event) {
     blessingGestureDrafts.set(greetingId, gestureChoice.dataset.gestureChoice);
     const picker = gestureChoice.closest("[data-gesture-picker='blessing']");
     if (picker) {
+      unobserveGestureMoments(picker);
       picker.innerHTML = renderGesturePicker("blessing", gestureChoice.dataset.gestureChoice, greetingId);
+      observeGestureMoments(picker);
       picker.querySelector('[data-gesture-choice="' + CSS.escape(gestureChoice.dataset.gestureChoice) + '"]').focus();
     }
     return;
