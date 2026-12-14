@@ -12,9 +12,11 @@ For a new project, open the Supabase **SQL Editor**, paste all of `supabase/sche
 
 For the existing Aashirvaad project where the first gesture preview already works, run `supabase/migrations/20261214_add_gesture_choices.sql` in a new SQL Editor query before publishing the updated frontend. It safely adds the expanded gesture options and two protected send functions. It does not reset or delete family members or greetings. Existing messages keep their current gestures.
 
+After that initial gesture migration has been applied, run `supabase/migrations/20261214_expand_gesture_choices.sql` to enable the newer gesture choices below. This only updates the allowed gesture keys; it keeps all existing greeting and blessing records.
+
 Keep the `private` database schema out of the Data API's exposed schemas. The browser calls small functions in `public`; those functions call the protected routines in `private`.
 
-Students can choose **Namaste**, **Standing namaste**, or **Touching feet** for each greeting. Relatives can choose **Blessing hand**, **Warm hug**, or **Pat on the back** for each blessing. The chosen animation and text are saved together and visible on the other family members' views. The original **Namaste** and **Blessing hand** choices remain the defaults.
+Students can choose **Namaste**, **Standing namaste**, **Touching feet**, **Yes**, **No**, or **Need permission** for each greeting. Relatives can choose **Blessing hand**, **Warm hug**, **Pat on the back**, **All the best**, **Meal check-in**, or **Permission granted** for each blessing. The chosen animation and text are saved together and visible on the other family members' views. The original **Namaste** and **Blessing hand** choices remain the defaults.
 
 Students can read all greetings in their family. A parent or guardian can read, accept, and bless greetings addressed to their selected relation: **Mummy, Papa, Uncle, Aunt, or Guardian**. A greeting addressed to **All family members** gives each connected relative their own response, so each can accept it and send an individual blessing. Sending, accepting, and blessing use database functions that enforce these rules.
 

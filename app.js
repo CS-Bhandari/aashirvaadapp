@@ -97,6 +97,86 @@ const gestureDetails = {
         '<path d="M34 73 L32 87 M44 73 L46 87 M60 73 L59 87 M71 73 L73 87" fill="none" stroke="#6b503d" stroke-width="5" stroke-linecap="round" />' +
       '</g></svg>',
   },
+  all_the_best: {
+    label: "All the best",
+    description: "A cheerful wish for good luck and success",
+    svg: '<svg class="gesture-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<ellipse cx="50" cy="89" rx="27" ry="5" fill="#e8eee5" />' +
+      '<g class="all-best-stars" fill="#d99a42">' +
+        '<path d="M19 25 L22 32 L30 33 L24 38 L26 46 L19 42 L12 46 L14 38 L8 33 L16 32 Z" />' +
+        '<path d="M79 17 L81 22 L87 23 L82 27 L83 33 L79 30 L74 33 L75 27 L71 23 L77 22 Z" />' +
+        '<circle cx="79" cy="49" r="3" fill="#47784c" />' +
+      '</g>' +
+      '<g class="all-best-person">' +
+        '<circle cx="49" cy="25" r="9" fill="#d9a27e" />' +
+        '<path d="M39 42 Q49 35 59 42 L64 69 L59 73 L39 73 L34 69 Z" fill="#47784c" />' +
+        '<path d="M38 45 L29 33 L24 27 M59 45 L68 32 L73 26" fill="none" stroke="#d9a27e" stroke-width="6" stroke-linecap="round" />' +
+        '<path d="M40 73 L37 87 M57 73 L60 87" fill="none" stroke="#36543c" stroke-width="6" stroke-linecap="round" />' +
+        '<path d="M33 88 H41 M56 88 H64" fill="none" stroke="#36543c" stroke-width="5" stroke-linecap="round" />' +
+      '</g></svg>',
+  },
+  meal_checkin: {
+    label: "Had food? All okay?",
+    description: "A caring check-in asking whether you have eaten and are doing well",
+    svg: '<svg class="gesture-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<ellipse cx="50" cy="88" rx="31" ry="5" fill="#e8eee5" />' +
+      '<g class="meal-steam" fill="none" stroke="#78947a" stroke-width="4" stroke-linecap="round">' +
+        '<path d="M36 36 Q30 29 36 22 Q42 15 36 9" />' +
+        '<path d="M51 34 Q45 27 51 20 Q57 13 51 7" />' +
+        '<path d="M66 36 Q60 29 66 22 Q72 15 66 9" />' +
+      '</g>' +
+      '<path d="M20 48 Q50 62 80 48 L73 72 Q50 86 27 72 Z" fill="#d99a42" stroke="#8e6030" stroke-width="3" />' +
+      '<path d="M19 47 Q50 58 81 47" fill="none" stroke="#8e6030" stroke-width="4" stroke-linecap="round" />' +
+      '<path d="M31 47 Q35 37 42 44 Q49 34 55 44 Q63 36 69 47" fill="#fff6dd" stroke="#e3c998" stroke-width="2" />' +
+      '<path d="M50 60 C47 56 42 58 43 62 C44 66 50 69 50 69 C50 69 56 66 57 62 C58 58 53 56 50 60 Z" fill="#b96a46" />' +
+      '<path d="M15 43 L11 27" stroke="#8e6030" stroke-width="4" stroke-linecap="round" />' +
+      '<path d="M8 25 L11 20 L14 25 L14 32" fill="none" stroke="#8e6030" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />' +
+      '</svg>',
+  },
+  permission_granted: {
+    label: "Permission granted",
+    description: "An approving gesture to let you know permission is granted",
+    svg: '<svg class="gesture-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<circle cx="50" cy="49" r="36" fill="#e4efdf" stroke="#78947a" stroke-width="3" />' +
+      '<g class="permission-check">' +
+        '<path d="M31 50 L44 63 L70 36" fill="none" stroke="#47784c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />' +
+      '</g>' +
+      '<path d="M72 69 Q78 64 83 67 Q88 71 84 76 L75 85 Q71 89 66 85 L59 79" fill="#f1c5a2" stroke="#9b6247" stroke-width="2" stroke-linejoin="round" />' +
+      '<path d="M62 78 L56 72 Q53 69 56 66 Q59 64 62 67 L67 71 L65 62 Q64 58 68 57 Q72 56 73 61 L75 69" fill="#f1c5a2" stroke="#9b6247" stroke-width="2" stroke-linejoin="round" />' +
+      '</svg>',
+  },
+  yes: {
+    label: "Yes",
+    description: "A happy yes with a clear check mark",
+    svg: '<svg class="gesture-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<circle cx="50" cy="50" r="37" fill="#e4efdf" stroke="#78947a" stroke-width="3" />' +
+      '<g class="yes-check"><path d="M29 51 L43 65 L72 34" fill="none" stroke="#47784c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /></g>' +
+      '<path d="M50 4 L53 11 L60 12 L55 17 L56 24 L50 20 L44 24 L45 17 L40 12 L47 11 Z" fill="#d99a42" />' +
+      '</svg>',
+  },
+  no: {
+    label: "No",
+    description: "A gentle no with a clear cross mark",
+    svg: '<svg class="gesture-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<circle cx="50" cy="50" r="37" fill="#f8ece6" stroke="#c9967e" stroke-width="3" />' +
+      '<g class="no-mark"><path d="M36 36 L64 64 M64 36 L36 64" fill="none" stroke="#a3543d" stroke-width="10" stroke-linecap="round" /></g>' +
+      '<path d="M28 18 Q35 11 42 18 M58 18 Q65 11 72 18" fill="none" stroke="#a3543d" stroke-width="3" stroke-linecap="round" />' +
+      '</svg>',
+  },
+  need_permission: {
+    label: "Need permission",
+    description: "A student raising a hand to ask permission",
+    svg: '<svg class="gesture-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<ellipse cx="50" cy="89" rx="27" ry="5" fill="#e8eee5" />' +
+      '<g class="permission-student">' +
+        '<circle cx="48" cy="24" r="9" fill="#d9a27e" />' +
+        '<path d="M38 42 Q48 35 58 42 L63 70 L58 74 L38 74 L33 70 Z" fill="#47784c" />' +
+        '<path d="M39 45 L32 58 M57 45 L65 35" fill="none" stroke="#d9a27e" stroke-width="6" stroke-linecap="round" />' +
+        '<g class="permission-raised-hand"><path d="M65 37 L65 21 Q65 17 68 17 Q71 17 71 21 L71 29 L73 14 Q74 10 77 11 Q80 12 79 16 L77 31 L81 20 Q83 17 86 19 Q88 21 85 26 L80 40 Q78 46 70 47 Z" fill="#f1c5a2" stroke="#9b6247" stroke-width="2" stroke-linejoin="round" /></g>' +
+        '<path d="M42 74 L39 87 M55 74 L58 87" fill="none" stroke="#36543c" stroke-width="6" stroke-linecap="round" />' +
+        '<path d="M35 88 H43 M54 88 H62" fill="none" stroke="#36543c" stroke-width="5" stroke-linecap="round" />' +
+      '</g></svg>',
+  },
 };
 
 const screens = {
@@ -176,8 +256,8 @@ function renderGestureMoment(gestureKey) {
 
 function renderGesturePicker(kind, selectedKey, greetingId) {
   const keys = kind === "greeting"
-    ? ["namaste", "standing_namaste", "pranam"]
-    : ["blessing_hand", "hug", "pat_back"];
+    ? ["namaste", "standing_namaste", "pranam", "yes", "no", "need_permission"]
+    : ["blessing_hand", "hug", "pat_back", "all_the_best", "meal_checkin", "permission_granted"];
   return '<div class="gesture-options" role="group" aria-label="Choose a ' + kind + ' gesture">' +
     keys.map(function (key) {
       const gesture = gestureDetails[key];
