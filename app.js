@@ -207,8 +207,7 @@ const gestureDetails = {
   },
 };
 
-const gestureAssetBase = new URL("assets/gestures/", document.currentScript.src).href;
-const roleEmojiBase = new URL("../role-emojis/", gestureAssetBase).href;
+const roleEmojiBase = new URL("role-emojis/", document.currentScript.src).href;
 const roleEmojiFiles = {
   mummy: {
     blessing_hand: "mummy/blessing.jpg", pat_back: "mummy/are-wah.jpg",
