@@ -6,13 +6,15 @@ This app is still hosted as a static GitHub Pages site. Supabase supplies the sh
 
 Create a project in Supabase and wait until its database is ready. Keep the project dashboard open.
 
-## 2. Create the tables and security rules
+## 2. Create or update the database
 
-1. Open the Supabase **SQL Editor** and create a new query.
-2. Copy all the contents of `supabase/schema.sql` into the query.
-3. Run it. On an existing project, this updated script adds relation-based routing and access rules without deleting family members or greetings. Existing parent accounts are assigned **Guardian**; newly joining relatives choose their own relation.
+For a new project, open the Supabase **SQL Editor**, paste all of `supabase/schema.sql`, and run it.
+
+For the existing Aashirvaad project where the first gesture preview already works, run `supabase/migrations/20261214_add_gesture_choices.sql` in a new SQL Editor query before publishing the updated frontend. It safely adds the expanded gesture options and two protected send functions. It does not reset or delete family members or greetings. Existing messages keep their current gestures.
 
 Keep the `private` database schema out of the Data API's exposed schemas. The browser calls small functions in `public`; those functions call the protected routines in `private`.
+
+Students can choose **Namaste**, **Standing namaste**, or **Touching feet** for each greeting. Relatives can choose **Blessing hand**, **Warm hug**, or **Pat on the back** for each blessing. The chosen animation and text are saved together and visible on the other family members' views. The original **Namaste** and **Blessing hand** choices remain the defaults.
 
 Students can read all greetings in their family. A parent or guardian can read, accept, and bless greetings addressed to their selected relation: **Mummy, Papa, Uncle, Aunt, or Guardian**. A greeting addressed to **All family members** gives each connected relative their own response, so each can accept it and send an individual blessing. Sending, accepting, and blessing use database functions that enforce these rules.
 
@@ -41,7 +43,7 @@ If you will also test with a local web server, add that exact local address to t
 
 ## 5. Publish the updated frontend
 
-Publish the updated `index.html`, `styles.css`, `app.js`, `supabase-config.js`, `supabase/schema.sql`, and this setup guide to the GitHub repository used by GitHub Pages. The files in this workspace are not currently connected to that GitHub repository, so copy or commit the changes to the repository before the published site can use them.
+First run `supabase/migrations/20261214_add_gesture_choices.sql` in the existing Supabase project's SQL Editor. Then commit and push the updated `index.html`, `styles.css`, `app.js`, migration file, and this setup guide to the repository's `main` branch. GitHub Pages serves the frontend; the SQL migration must be applied separately in Supabase. Keep the existing `supabase-config.js` project settings unchanged.
 
 ## 6. Try it with two accounts
 

@@ -7,6 +7,98 @@ const invitePhrases = [
   "May God keep you safe and guide you, today and always.",
   "Our blessings and love are always with you.",
 ];
+const gestureDetails = {
+  namaste: {
+    label: "Namaste",
+    description: "A person joining their palms and offering a gentle bow",
+    svg: '<svg class="gesture-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<ellipse cx="50" cy="89" rx="27" ry="5" fill="#e8eee5" />' +
+      '<g class="namaste-person">' +
+        '<circle cx="50" cy="19" r="9" fill="#d9a27e" />' +
+        '<path d="M39 39 Q50 32 61 39 L68 69 L63 73 L37 73 L32 69 Z" fill="#47784c" />' +
+        '<path d="M39 42 Q44 42 50 51 M61 42 Q56 42 50 51" fill="none" stroke="#d9a27e" stroke-width="6" stroke-linecap="round" />' +
+        '<path d="M50 52 C47 49 45 45 46 40 L48 35 Q50 33 50 37 L50 33 Q52 32 52 37 L54 35 Q56 35 55 40 C55 45 53 49 50 52 Z" fill="#f1c5a2" stroke="#9b6247" stroke-width="1.5" stroke-linejoin="round" />' +
+        '<path d="M41 73 L37 87 M59 73 L63 87" fill="none" stroke="#36543c" stroke-width="6" stroke-linecap="round" />' +
+        '<path d="M33 88 H41 M59 88 H67" fill="none" stroke="#36543c" stroke-width="5" stroke-linecap="round" />' +
+      '</g></svg>',
+  },
+  standing_namaste: {
+    label: "Standing namaste",
+    description: "A person standing with palms joined in namaste",
+    svg: '<svg class="gesture-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<ellipse cx="50" cy="89" rx="27" ry="5" fill="#e8eee5" />' +
+      '<g class="standing-person">' +
+        '<circle cx="50" cy="18" r="9" fill="#d9a27e" />' +
+        '<path d="M39 38 Q50 32 61 38 L65 71 L60 74 L40 74 L35 71 Z" fill="#47784c" />' +
+        '<path d="M39 42 L45 49 M61 42 L55 49" fill="none" stroke="#d9a27e" stroke-width="6" stroke-linecap="round" />' +
+        '<path d="M50 50 C47 47 46 44 47 39 L48 34 Q50 32 50 36 L50 32 Q52 31 52 36 L54 34 Q56 34 55 39 C55 44 53 47 50 50 Z" fill="#f1c5a2" stroke="#9b6247" stroke-width="1.5" stroke-linejoin="round" />' +
+        '<path d="M43 74 L41 87 M57 74 L59 87" fill="none" stroke="#36543c" stroke-width="6" stroke-linecap="round" />' +
+        '<path d="M37 88 H45 M55 88 H63" fill="none" stroke="#36543c" stroke-width="5" stroke-linecap="round" />' +
+      '</g></svg>',
+  },
+  pranam: {
+    label: "Touching feet",
+    description: "A respectful pranam, bending to touch an elder’s feet",
+    svg: '<svg class="gesture-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<ellipse cx="53" cy="89" rx="36" ry="5" fill="#e8eee5" />' +
+      '<g class="pranam-person">' +
+        '<circle cx="73" cy="18" r="8" fill="#c88d6e" />' +
+        '<path d="M64 31 Q73 26 82 31 L84 64 L61 64 Z" fill="#b96a46" />' +
+        '<path d="M66 37 L64 54 M79 37 L80 54" fill="none" stroke="#c88d6e" stroke-width="5" stroke-linecap="round" />' +
+        '<path d="M68 64 L66 82 M78 64 L81 82" fill="none" stroke="#744532" stroke-width="5" stroke-linecap="round" />' +
+        '<path d="M60 84 H69 M78 84 H86" fill="none" stroke="#744532" stroke-width="4" stroke-linecap="round" />' +
+        '<circle cx="30" cy="46" r="7" fill="#d9a27e" />' +
+        '<path d="M37 48 Q47 44 57 52 L53 62 L38 59 Z" fill="#47784c" />' +
+        '<path d="M39 52 Q48 59 59 68 L67 75 M43 54 Q53 60 63 69 L69 74" fill="none" stroke="#d9a27e" stroke-width="5" stroke-linecap="round" />' +
+        '<path d="M39 59 L34 73 L24 79 M50 61 L45 74 L35 81" fill="none" stroke="#36543c" stroke-width="5" stroke-linecap="round" />' +
+        '<path d="M20 81 H29 M31 83 H40" fill="none" stroke="#36543c" stroke-width="4" stroke-linecap="round" />' +
+      '</g></svg>',
+  },
+  blessing_hand: {
+    label: "Blessing hand",
+    description: "A relative raising an open hand in blessing",
+    svg: '<svg class="gesture-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<ellipse cx="47" cy="89" rx="27" ry="5" fill="#e8eee5" />' +
+      '<g class="blessing-person">' +
+        '<circle cx="40" cy="21" r="9" fill="#d9a27e" />' +
+        '<path d="M30 40 Q40 33 50 39 L56 70 L51 74 L29 74 L25 69 Z" fill="#b96a46" />' +
+        '<path d="M30 44 L22 60 M46 44 L52 51" fill="none" stroke="#d9a27e" stroke-width="6" stroke-linecap="round" />' +
+        '<g class="blessing-raised-arm">' +
+          '<path d="M51 48 Q60 42 63 32 L64 22" fill="none" stroke="#d9a27e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />' +
+          '<path d="M60 22 L60 13 Q60 9 63 9 Q66 9 66 13 L66 20 L68 11 Q69 7 72 8 Q75 9 73 14 L72 21 L76 14 Q78 11 81 13 Q83 15 80 20 L77 25 Q82 23 84 26 Q85 29 81 32 L75 37 Q70 41 62 40 Z" fill="#f1c5a2" stroke="#9b6247" stroke-width="1.5" stroke-linejoin="round" />' +
+        '</g>' +
+        '<path d="M34 73 L31 87 M48 73 L51 87" fill="none" stroke="#744532" stroke-width="6" stroke-linecap="round" />' +
+        '<path d="M27 88 H35 M47 88 H55" fill="none" stroke="#744532" stroke-width="5" stroke-linecap="round" />' +
+      '</g></svg>',
+  },
+  hug: {
+    label: "Warm hug",
+    description: "Two family members sharing a warm hug",
+    svg: '<svg class="gesture-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<ellipse cx="50" cy="89" rx="30" ry="5" fill="#e8eee5" />' +
+      '<g class="hugging-people">' +
+        '<circle cx="37" cy="27" r="8" fill="#d9a27e" /><circle cx="63" cy="25" r="8" fill="#c88d6e" />' +
+        '<path d="M27 44 Q37 38 47 44 L49 72 L27 72 Z" fill="#b96a46" />' +
+        '<path d="M53 42 Q63 36 73 42 L75 72 L52 72 Z" fill="#47784c" />' +
+        '<path d="M31 48 Q46 57 50 60 M69 46 Q55 57 50 62" fill="none" stroke="#d9a27e" stroke-width="6" stroke-linecap="round" />' +
+        '<path d="M33 72 L31 86 M43 72 L44 86 M58 72 L57 86 M69 72 L71 86" fill="none" stroke="#6b503d" stroke-width="5" stroke-linecap="round" />' +
+      '</g></svg>',
+  },
+  pat_back: {
+    label: "Pat on the back",
+    description: "A caring relative offering a gentle pat on the back",
+    svg: '<svg class="gesture-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<ellipse cx="50" cy="89" rx="30" ry="5" fill="#e8eee5" />' +
+      '<g class="patting-arm">' +
+        '<circle cx="37" cy="25" r="8" fill="#d9a27e" /><circle cx="65" cy="29" r="8" fill="#c88d6e" />' +
+        '<path d="M27 42 Q37 36 47 42 L49 73 L26 73 Z" fill="#b96a46" />' +
+        '<path d="M55 45 Q65 39 75 45 L77 73 L54 73 Z" fill="#47784c" />' +
+        '<path d="M30 46 L22 60 M47 45 Q58 46 61 55 L66 51" fill="none" stroke="#d9a27e" stroke-width="6" stroke-linecap="round" />' +
+        '<path d="M34 73 L32 87 M44 73 L46 87 M60 73 L59 87 M71 73 L73 87" fill="none" stroke="#6b503d" stroke-width="5" stroke-linecap="round" />' +
+      '</g></svg>',
+  },
+};
+
 const screens = {
   config: document.querySelector("#config-view"),
   loading: document.querySelector("#loading-view"),
@@ -38,6 +130,8 @@ let realtimeChannel = null;
 let toastTimer;
 let routeVersion = 0;
 const blessingDrafts = new Map();
+const blessingGestureDrafts = new Map();
+let selectedGreetingGesture = "namaste";
 
 function showScreen(name) {
   Object.entries(screens).forEach(function (entry) {
@@ -70,6 +164,40 @@ function escapeHTML(value) {
       "'": "&#39;",
     }[character];
   });
+}
+
+function renderGestureMoment(gestureKey) {
+  if (!Object.prototype.hasOwnProperty.call(gestureDetails, gestureKey)) return "";
+  const gesture = gestureDetails[gestureKey];
+  return '<div class="gesture-moment" role="img" aria-label="' + escapeHTML(gesture.description) + '">' +
+    gesture.svg +
+    '<span class="gesture-caption">' + escapeHTML(gesture.label) + "</span></div>";
+}
+
+function renderGesturePicker(kind, selectedKey, greetingId) {
+  const keys = kind === "greeting"
+    ? ["namaste", "standing_namaste", "pranam"]
+    : ["blessing_hand", "hug", "pat_back"];
+  return '<div class="gesture-options" role="group" aria-label="Choose a ' + kind + ' gesture">' +
+    keys.map(function (key) {
+      const gesture = gestureDetails[key];
+      const selected = key === selectedKey;
+      return '<button class="gesture-option' + (selected ? ' is-selected' : '') + '" type="button"' +
+        ' data-gesture-choice="' + key + '" data-gesture-type="' + kind + '"' +
+        (greetingId ? ' data-greeting-id="' + escapeHTML(greetingId) + '"' : '') +
+        ' aria-pressed="' + selected + '">' +
+        renderGestureMoment(key) +
+        '<span class="gesture-option-label">' + escapeHTML(gesture.label) + '</span>' +
+      '</button>';
+    }).join("") +
+  '</div>';
+}
+
+function renderGestureMark(gestureKey) {
+  if (!Object.prototype.hasOwnProperty.call(gestureDetails, gestureKey)) return "";
+  const gesture = gestureDetails[gestureKey];
+  return '<span class="gesture-inline" role="img" aria-label="' + escapeHTML(gesture.description) + '">' +
+    gesture.svg + "</span>";
 }
 
 function formatTime(timestamp) {
@@ -175,7 +303,8 @@ function renderConnectionTimeline() {
         });
         if (!relative) {
           if (reply.status === "blessed") {
-            return "<li><strong>Earlier family blessing:</strong> " + escapeHTML(reply.blessing) + "</li>";
+            return '<li><div class="broadcast-reply-line">' + renderGestureMark(reply.blessing_gesture) +
+              '<span><strong>Earlier family blessing:</strong> ' + escapeHTML(reply.blessing) + "</span></div></li>";
           }
           if (reply.status === "accepted") {
             return "<li>A family member accepted your greeting. A blessing is on the way.</li>";
@@ -185,8 +314,9 @@ function renderConnectionTimeline() {
 
         const relativeLabel = relative.relationship + " " + relative.display_name;
         if (reply.status === "blessed") {
-          return "<li><strong>" + escapeHTML(relativeLabel) + " has blessed you with:</strong> " +
-            escapeHTML(reply.blessing) + "</li>";
+          return '<li><div class="broadcast-reply-line">' + renderGestureMark(reply.blessing_gesture) +
+            '<span><strong>' + escapeHTML(relativeLabel) + ' has blessed you with:</strong> ' +
+            escapeHTML(reply.blessing) + "</span></div></li>";
         }
         if (reply.status === "accepted") {
           return "<li><strong>" + escapeHTML(relativeLabel) + "</strong> accepted your greeting; a blessing is on the way.</li>";
@@ -199,6 +329,7 @@ function renderConnectionTimeline() {
           '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">♡</span>Your greeting · to All family members</span>' +
           '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
         "</div>" +
+        renderGestureMoment(greeting.greeting_gesture) +
         '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
         '<p class="broadcast-replies-heading"><strong>Replies so far</strong></p>' +
         '<ul class="broadcast-replies">' + replies + "</ul>" +
@@ -212,7 +343,8 @@ function renderConnectionTimeline() {
       : "Your greeting · to " + greeting.recipient;
     const statusClass = isBlessed ? "blessed" : "";
     const blessing = isBlessed
-      ? '<div class="blessing-preview">' + escapeHTML(greeting.blessing) + "</div>"
+      ? '<div class="blessing-response">' + renderGestureMoment(greeting.blessing_gesture) +
+        '<div class="blessing-preview">' + escapeHTML(greeting.blessing) + "</div></div>"
       : "";
     const avatar = member.role === "parent" ? "A" : "♡";
 
@@ -221,6 +353,7 @@ function renderConnectionTimeline() {
         '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">' + avatar + "</span>" + escapeHTML(sender) + "</span>" +
         '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
       "</div>" +
+      renderGestureMoment(greeting.greeting_gesture) +
       '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
       '<span class="exchange-status ' + statusClass + '">' + statusText(greeting.status) + "</span>" +
       blessing +
@@ -241,6 +374,10 @@ function renderInboxCard(greeting) {
   const blessingForm = greeting.status === "accepted"
     ? '<form class="blessing-form" data-blessing-form="' + escapeHTML(greeting.id) + '">' +
         '<p class="blessing-prompt">What would you like to bless them with?</p>' +
+        '<p class="gesture-field-label">Choose your blessing gesture</p>' +
+        '<div class="gesture-picker" data-gesture-picker="blessing" data-greeting-id="' + escapeHTML(greeting.id) + '">' +
+          renderGesturePicker("blessing", blessingGestureDrafts.get(greeting.id) || "blessing_hand", greeting.id) +
+        '</div>' +
         '<p class="phrase-label">CHOOSE A SUGGESTION OR WRITE YOUR OWN</p>' +
         '<div class="phrase-chips">' +
           invitePhrases.map(function (phrase) {
@@ -257,7 +394,8 @@ function renderInboxCard(greeting) {
       "</form>"
     : "";
   const sentBlessing = greeting.status === "blessed"
-    ? '<div class="blessing-sent">' + escapeHTML(greeting.blessing) + "</div>"
+    ? '<div class="blessing-response">' + renderGestureMoment(greeting.blessing_gesture) +
+      '<div class="blessing-sent">' + escapeHTML(greeting.blessing) + "</div></div>"
     : "";
 
   return '<article class="inbox-card" data-card-id="' + escapeHTML(greeting.id) + '">' +
@@ -269,6 +407,7 @@ function renderInboxCard(greeting) {
       "</div>" +
       '<span class="status-pill ' + statusClass + '">' + statusText(greeting.status) + "</span>" +
     "</div>" +
+    renderGestureMoment(greeting.greeting_gesture) +
     '<p class="inbox-greeting">' + escapeHTML(greeting.greeting) + "</p>" +
     acceptAction + acceptedMessage + blessingForm + sentBlessing +
   "</article>";
@@ -276,6 +415,9 @@ function renderInboxCard(greeting) {
 
 function render() {
   if (!member) return;
+
+  const greetingPicker = document.querySelector("#greeting-gesture-options");
+  greetingPicker.innerHTML = renderGesturePicker("greeting", selectedGreetingGesture);
 
   const isStudent = member.role === "student";
   studentView.hidden = !isStudent;
@@ -323,7 +465,7 @@ async function fetchWorkspaceData() {
       .eq("family_id", member.family_id),
     supabaseClient
       .from("greetings")
-      .select("id,family_id,sender_id,recipient,recipient_user_id,broadcast_id,greeting,status,blessing,created_at,accepted_at,blessed_at")
+      .select("id,family_id,sender_id,recipient,recipient_user_id,broadcast_id,greeting,greeting_gesture,status,blessing,blessing_gesture,created_at,accepted_at,blessed_at")
       .eq("family_id", member.family_id)
       .order("created_at", { ascending: false }),
   ]);
@@ -391,6 +533,8 @@ async function routeForSession(activeSession) {
     greetings = [];
     inviteCode = "";
     blessingDrafts.clear();
+    blessingGestureDrafts.clear();
+    selectedGreetingGesture = "namaste";
   }
 
   session = activeSession;
@@ -447,6 +591,9 @@ async function routeForSession(activeSession) {
 
 function friendlyError(error) {
   const message = error && error.message ? error.message : "Something went wrong. Please try again.";
+  if (message.includes("send_greeting_with_gesture") || message.includes("send_blessing_with_gesture") || message.includes("schema cache")) {
+    return "Gesture choices need a one-time Supabase update. Ask the app owner to run supabase/migrations/20261214_add_gesture_choices.sql, then refresh.";
+  }
   if (message.includes("invalid, expired, or already used")) {
     return "This invite code is invalid, expired, or has already been used. Ask your child for a new code.";
   }
@@ -596,6 +743,15 @@ document.querySelector("#signout-button").addEventListener("click", async functi
   if (result.error) showToast(friendlyError(result.error));
 });
 
+document.querySelector("#greeting-form").addEventListener("click", function (event) {
+  const choice = event.target.closest("[data-gesture-choice][data-gesture-type='greeting']");
+  if (!choice) return;
+  selectedGreetingGesture = choice.dataset.gestureChoice;
+  document.querySelector("#greeting-gesture-options").innerHTML =
+    renderGesturePicker("greeting", selectedGreetingGesture);
+  document.querySelector('#greeting-gesture-options [data-gesture-choice="' + CSS.escape(selectedGreetingGesture) + '"]').focus();
+});
+
 greetingField.addEventListener("input", function () {
   greetingCount.textContent = greetingField.value.length + " / 240";
 });
@@ -614,9 +770,10 @@ document.querySelector("#greeting-form").addEventListener("submit", async functi
 
   const button = event.currentTarget.querySelector("button[type=submit]");
   button.disabled = true;
-  const result = await supabaseClient.rpc("send_greeting", {
+  const result = await supabaseClient.rpc("send_greeting_with_gesture", {
     p_recipient: recipient,
     p_greeting: greeting,
+    p_greeting_gesture: selectedGreetingGesture,
   });
   button.disabled = false;
 
@@ -632,6 +789,18 @@ document.querySelector("#greeting-form").addEventListener("submit", async functi
 });
 
 inboxList.addEventListener("click", async function (event) {
+  const gestureChoice = event.target.closest("[data-gesture-choice][data-gesture-type='blessing']");
+  if (gestureChoice) {
+    const greetingId = gestureChoice.dataset.greetingId;
+    blessingGestureDrafts.set(greetingId, gestureChoice.dataset.gestureChoice);
+    const picker = gestureChoice.closest("[data-gesture-picker='blessing']");
+    if (picker) {
+      picker.innerHTML = renderGesturePicker("blessing", gestureChoice.dataset.gestureChoice, greetingId);
+      picker.querySelector('[data-gesture-choice="' + CSS.escape(gestureChoice.dataset.gestureChoice) + '"]').focus();
+    }
+    return;
+  }
+
   const acceptButton = event.target.closest('[data-action="accept"]');
   if (acceptButton) {
     acceptButton.disabled = true;
@@ -681,9 +850,10 @@ inboxList.addEventListener("submit", async function (event) {
 
   const button = form.querySelector("button[type=submit]");
   button.disabled = true;
-  const result = await supabaseClient.rpc("send_blessing", {
+  const result = await supabaseClient.rpc("send_blessing_with_gesture", {
     p_greeting_id: form.dataset.blessingForm,
     p_blessing: blessing,
+    p_blessing_gesture: blessingGestureDrafts.get(form.dataset.blessingForm) || "blessing_hand",
   });
   if (result.error) {
     showToast(friendlyError(result.error));
@@ -692,6 +862,7 @@ inboxList.addEventListener("submit", async function (event) {
   }
 
   blessingDrafts.delete(form.dataset.blessingForm);
+  blessingGestureDrafts.delete(form.dataset.blessingForm);
   await refreshWorkspaceData();
   showToast("Your blessing has been sent.");
 });

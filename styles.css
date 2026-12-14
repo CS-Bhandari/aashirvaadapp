@@ -157,6 +157,70 @@ textarea {
 textarea::placeholder { color: #59665c; }
 .form-footnote { margin: 8px 0 0; color: #526055; font-size: 14px; }
 
+.gesture-fieldset { min-width: 0; margin: 20px 0 0; padding: 0; border: 0; }
+.gesture-field-label { margin: 0 0 10px; color: var(--ink); font-size: 16px; font-weight: 700; }
+.gesture-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.gesture-option {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px;
+  border: 2px solid var(--soft-border);
+  border-radius: 9px;
+  background: #fbfcfa;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gesture-option:hover { border-color: #78947a; background: #f4f8f2; }
+.gesture-option.is-selected { border-color: var(--green); background: var(--green-pale); box-shadow: 0 0 0 1px var(--green); }
+.gesture-option:focus-visible { outline: 3px solid #bd7a38; outline-offset: 2px; }
+.gesture-option-label { font-size: 14px; font-weight: 700; line-height: 1.25; }
+.gesture-moment {
+  width: 96px;
+  min-height: 108px;
+  flex: 0 0 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 6px 7px 7px;
+  border: 1px solid #dce6d9;
+  border-radius: 9px;
+  background: #f3f7f1;
+}
+.gesture-art { display: block; width: 76px; height: 76px; overflow: visible; }
+.gesture-caption { color: #294732; font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center; }
+.gesture-option .gesture-moment { width: 72px; min-height: 78px; flex: 0 0 72px; padding: 3px; }
+.gesture-option .gesture-art { width: 54px; height: 54px; }
+.gesture-option .gesture-caption { font-size: 11px; }
+.namaste-person { transform-box: fill-box; transform-origin: center bottom; animation: gentle-namaste-bow 1.35s ease-in-out 1 both; }
+.standing-person { transform-box: fill-box; transform-origin: center bottom; animation: standing-greeting 1.2s ease-in-out 1 both; }
+.pranam-person { transform-box: fill-box; transform-origin: center center; animation: pranam-bow 1.35s ease-in-out 1 both; }
+.blessing-raised-arm { transform-box: view-box; transform-origin: 54px 48px; animation: blessing-hand-raise 1.2s ease-in-out 1 both; }
+.hugging-people { transform-box: fill-box; transform-origin: center bottom; animation: warm-hug 1.2s ease-in-out 1 both; }
+.patting-arm { transform-box: fill-box; transform-origin: 67% 48%; animation: gentle-pat 1.2s ease-in-out 1 both; }
+@keyframes gentle-namaste-bow {
+  0%, 100% { transform: rotate(0deg); }
+  32% { transform: rotate(6deg); }
+  60% { transform: rotate(3deg); }
+}
+@keyframes blessing-hand-raise {
+  0% { transform: rotate(8deg) translateY(5px); }
+  55% { transform: rotate(-5deg) translateY(-1px); }
+  100% { transform: rotate(0deg) translateY(0); }
+}
+@keyframes standing-greeting { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-2px); } }
+@keyframes pranam-bow { 0%, 100% { transform: rotate(0); } 38% { transform: rotate(5deg); } 72% { transform: rotate(2deg); } }
+@keyframes warm-hug { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.035); } }
+@keyframes gentle-pat { 0%, 100% { transform: translateY(0); } 35%, 70% { transform: translateY(2px); } 52% { transform: translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) {
+  .namaste-person, .standing-person, .pranam-person, .blessing-raised-arm, .hugging-people, .patting-arm { animation: none; }
+}
+
 .primary-button, .accept-button, .blessing-send {
   width: 100%;
   min-height: 56px;
@@ -182,16 +246,25 @@ textarea::placeholder { color: #59665c; }
 .exchange-item.is-blessed { border-color: #aebfa8; background: #f6f9f4; }
 .broadcast-replies { display: grid; gap: 9px; margin: 12px 0 0; padding: 12px 12px 12px 30px; border-left: 4px solid #78947a; background: var(--green-pale); color: var(--ink); font-size: 15px; line-height: 1.5; }
 .broadcast-replies li { padding-left: 2px; }
+.broadcast-reply-line { display: flex; align-items: center; gap: 9px; }
+.broadcast-reply-line > span:last-child { min-width: 0; }
 .broadcast-replies-heading { margin: 14px 0 -5px; color: var(--ink); font-size: 14px; }
 .exchange-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
 .exchange-sender { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 15px; font-weight: 700; }
 .mini-avatar { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #f3e3d5; color: #71391f; font-size: 14px; }
 .exchange-time { color: #526055; font-size: 14px; white-space: nowrap; }
 .exchange-message { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
+.exchange-item > .gesture-moment,
+.inbox-card > .gesture-moment { margin: 0 0 10px; }
+.blessing-response { display: flex; align-items: center; gap: 11px; margin-top: 12px; }
+.blessing-response .gesture-moment { width: 82px; min-height: 92px; flex-basis: 82px; }
+.blessing-response .gesture-art { width: 64px; height: 64px; }
 .exchange-status { display: inline-flex; align-items: center; gap: 7px; margin-top: 11px; color: #394f3d; font-size: 14px; font-weight: 700; }
 .exchange-status::before { width: 8px; height: 8px; border-radius: 50%; background: #bd7a38; content: ''; }
 .exchange-status.blessed::before { background: #47784c; }
-.blessing-preview { margin: 12px 0 0; padding: 12px; border-left: 4px solid #47784c; background: var(--green-pale); color: #253d2a; font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
+.blessing-preview { flex: 1; margin: 0; padding: 12px; border-left: 4px solid #47784c; background: var(--green-pale); color: #253d2a; font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
+.gesture-inline { width: 40px; height: 40px; flex: 0 0 40px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #dce6d9; border-radius: 8px; background: #f3f7f1; }
+.gesture-inline .gesture-art { width: 36px; height: 36px; }
 
 .inbox-list { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
 .inbox-card { padding: 20px; border: 1px solid var(--soft-border); border-radius: 10px; background: #ffffff; }
@@ -218,7 +291,7 @@ textarea::placeholder { color: #59665c; }
 .blessing-form .field-label { margin-top: 17px; }
 .blessing-form textarea { min-height: 110px; }
 .blessing-send { margin-top: 13px; }
-.blessing-sent { margin-top: 16px; padding: 14px 16px; border-left: 4px solid #47784c; border-radius: 0 8px 8px 0; background: var(--green-pale); color: #253d2a; font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; }
+.blessing-sent { flex: 1; margin: 0; padding: 14px 16px; border-left: 4px solid #47784c; border-radius: 0 8px 8px 0; background: var(--green-pale); color: #253d2a; font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; }
 .inbox-empty { padding: 26px 18px; border: 1px dashed #aebcaf; border-radius: 8px; color: var(--muted); text-align: center; font-size: 16px; line-height: 1.6; }
 .inbox-empty strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 19px; }
 
@@ -260,11 +333,15 @@ textarea::placeholder { color: #59665c; }
   .inbox-card-head { flex-direction: column; }
   .sender-note { font-size: 13px; }
   .inbox-greeting { font-size: 17px; }
+  .blessing-response { gap: 8px; }
+  .blessing-response .gesture-moment { width: 72px; min-height: 84px; flex-basis: 72px; }
+  .blessing-response .gesture-art { width: 56px; height: 56px; }
   .footer { align-items: flex-start; flex-direction: column; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  .namaste-person, .blessing-raised-arm { animation: none !important; }
 }
 
 .account-controls { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
@@ -331,6 +408,8 @@ textarea::placeholder { color: #59665c; }
   .setup-option > p { min-height: 0; }
   .invite-banner { align-items: flex-start; flex-direction: column; }
   .invite-actions { justify-content: flex-start; width: 100%; }
+  .gesture-picker { gap: 7px; }
+  .gesture-option { flex-direction: column; justify-content: center; gap: 5px; padding: 8px 4px; text-align: center; }
 }
 
 @media (max-width: 480px) {
