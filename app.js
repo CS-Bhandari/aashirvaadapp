@@ -15,7 +15,10 @@ const gestureDetails = {
       '<ellipse cx="50" cy="89" rx="27" ry="5" fill="#e8eee5" />' +
       '<g class="namaste-person">' +
         '<circle cx="50" cy="19" r="9" fill="#d9a27e" />' +
+        '<path d="M41 18 Q41 9 50 9 Q59 10 59 19 Q55 15 50 15 Q45 15 41 18Z" fill="#60412f" />' +
+        '<path d="M46 20 L47 20 M53 20 L54 20 M47 23 Q50 25 53 23" fill="none" stroke="#754b36" stroke-width="1.6" stroke-linecap="round" />' +
         '<path d="M39 39 Q50 32 61 39 L68 69 L63 73 L37 73 L32 69 Z" fill="#47784c" />' +
+        '<path d="M43 42 Q50 47 57 42 M39 68 Q50 72 61 68" fill="none" stroke="#76a365" stroke-width="2" stroke-linecap="round" />' +
         '<path d="M39 42 Q44 42 50 51 M61 42 Q56 42 50 51" fill="none" stroke="#d9a27e" stroke-width="6" stroke-linecap="round" />' +
         '<path d="M50 52 C47 49 45 45 46 40 L48 35 Q50 33 50 37 L50 33 Q52 32 52 37 L54 35 Q56 35 55 40 C55 45 53 49 50 52 Z" fill="#f1c5a2" stroke="#9b6247" stroke-width="1.5" stroke-linejoin="round" />' +
         '<path d="M41 73 L37 87 M59 73 L63 87" fill="none" stroke="#36543c" stroke-width="6" stroke-linecap="round" />' +
@@ -29,7 +32,10 @@ const gestureDetails = {
       '<ellipse cx="50" cy="89" rx="27" ry="5" fill="#e8eee5" />' +
       '<g class="standing-person">' +
         '<circle cx="50" cy="18" r="9" fill="#d9a27e" />' +
+        '<path d="M41 17 Q42 8 50 8 Q59 9 59 18 Q54 14 50 14 Q45 14 41 17Z" fill="#60412f" />' +
+        '<path d="M46 19 L47 19 M53 19 L54 19 M47 22 Q50 24 53 22" fill="none" stroke="#754b36" stroke-width="1.6" stroke-linecap="round" />' +
         '<path d="M39 38 Q50 32 61 38 L65 71 L60 74 L40 74 L35 71 Z" fill="#47784c" />' +
+        '<path d="M42 41 Q50 46 58 41 M40 69 Q50 72 60 69" fill="none" stroke="#76a365" stroke-width="2" stroke-linecap="round" />' +
         '<path d="M39 42 L45 49 M61 42 L55 49" fill="none" stroke="#d9a27e" stroke-width="6" stroke-linecap="round" />' +
         '<path d="M50 50 C47 47 46 44 47 39 L48 34 Q50 32 50 36 L50 32 Q52 31 52 36 L54 34 Q56 34 55 39 C55 44 53 47 50 50 Z" fill="#f1c5a2" stroke="#9b6247" stroke-width="1.5" stroke-linejoin="round" />' +
         '<path d="M43 74 L41 87 M57 74 L59 87" fill="none" stroke="#36543c" stroke-width="6" stroke-linecap="round" />' +
@@ -42,16 +48,24 @@ const gestureDetails = {
     svg: '<svg class="gesture-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
       '<ellipse cx="53" cy="89" rx="36" ry="5" fill="#e8eee5" />' +
       '<g class="pranam-person">' +
+        '<g class="pranam-elder">' +
         '<circle cx="73" cy="18" r="8" fill="#c88d6e" />' +
+        '<path d="M65 18 Q66 10 73 10 Q81 11 81 19 Q77 15 73 15 Q69 15 65 18Z" fill="#60412f" />' +
+        '<path d="M70 20 Q73 22 76 20" fill="none" stroke="#754b36" stroke-width="1.5" stroke-linecap="round" />' +
         '<path d="M64 31 Q73 26 82 31 L84 64 L61 64 Z" fill="#b96a46" />' +
         '<path d="M66 37 L64 54 M79 37 L80 54" fill="none" stroke="#c88d6e" stroke-width="5" stroke-linecap="round" />' +
         '<path d="M68 64 L66 82 M78 64 L81 82" fill="none" stroke="#744532" stroke-width="5" stroke-linecap="round" />' +
         '<path d="M60 84 H69 M78 84 H86" fill="none" stroke="#744532" stroke-width="4" stroke-linecap="round" />' +
+        '</g>' +
+        '<g class="pranam-bowing-person">' +
         '<circle cx="30" cy="46" r="7" fill="#d9a27e" />' +
+        '<path d="M23 45 Q24 38 30 38 Q37 39 37 46 Q33 42 30 42 Q26 42 23 45Z" fill="#60412f" />' +
+        '<circle cx="32" cy="47" r="1" fill="#754b36" />' +
         '<path d="M37 48 Q47 44 57 52 L53 62 L38 59 Z" fill="#47784c" />' +
         '<path d="M39 52 Q48 59 59 68 L67 75 M43 54 Q53 60 63 69 L69 74" fill="none" stroke="#d9a27e" stroke-width="5" stroke-linecap="round" />' +
         '<path d="M39 59 L34 73 L24 79 M50 61 L45 74 L35 81" fill="none" stroke="#36543c" stroke-width="5" stroke-linecap="round" />' +
         '<path d="M20 81 H29 M31 83 H40" fill="none" stroke="#36543c" stroke-width="4" stroke-linecap="round" />' +
+        '</g>' +
       '</g></svg>',
   },
   blessing_hand: {
@@ -61,11 +75,17 @@ const gestureDetails = {
       '<ellipse cx="47" cy="89" rx="27" ry="5" fill="#e8eee5" />' +
       '<g class="blessing-person">' +
         '<circle cx="40" cy="21" r="9" fill="#d9a27e" />' +
+        '<path d="M31 20 Q32 11 40 11 Q49 12 49 21 Q45 16 40 16 Q35 16 31 20Z" fill="#60412f" />' +
+        '<path d="M37 22 Q40 25 43 22" fill="none" stroke="#754b36" stroke-width="1.6" stroke-linecap="round" />' +
         '<path d="M30 40 Q40 33 50 39 L56 70 L51 74 L29 74 L25 69 Z" fill="#b96a46" />' +
+        '<path d="M33 43 Q40 47 48 42 M31 68 Q40 71 52 68" fill="none" stroke="#d88c62" stroke-width="2" stroke-linecap="round" />' +
         '<path d="M30 44 L22 60 M46 44 L52 51" fill="none" stroke="#d9a27e" stroke-width="6" stroke-linecap="round" />' +
         '<g class="blessing-raised-arm">' +
           '<path d="M51 48 Q60 42 63 32 L64 22" fill="none" stroke="#d9a27e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />' +
           '<path d="M60 22 L60 13 Q60 9 63 9 Q66 9 66 13 L66 20 L68 11 Q69 7 72 8 Q75 9 73 14 L72 21 L76 14 Q78 11 81 13 Q83 15 80 20 L77 25 Q82 23 84 26 Q85 29 81 32 L75 37 Q70 41 62 40 Z" fill="#f1c5a2" stroke="#9b6247" stroke-width="1.5" stroke-linejoin="round" />' +
+        '</g>' +
+        '<g class="blessing-rays" fill="none" stroke="#e87832" stroke-width="2.5" stroke-linecap="round">' +
+          '<path d="M57 18 L54 13 M70 6 L70 2 M84 10 L88 6" />' +
         '</g>' +
         '<path d="M34 73 L31 87 M48 73 L51 87" fill="none" stroke="#744532" stroke-width="6" stroke-linecap="round" />' +
         '<path d="M27 88 H35 M47 88 H55" fill="none" stroke="#744532" stroke-width="5" stroke-linecap="round" />' +
@@ -78,9 +98,12 @@ const gestureDetails = {
       '<ellipse cx="50" cy="89" rx="30" ry="5" fill="#e8eee5" />' +
       '<g class="hugging-people">' +
         '<circle cx="37" cy="27" r="8" fill="#d9a27e" /><circle cx="63" cy="25" r="8" fill="#c88d6e" />' +
+        '<path d="M29 27 Q30 19 37 19 Q45 20 45 28 Q40 23 36 23 Q32 23 29 27Z M55 25 Q56 17 63 17 Q71 18 71 26 Q67 21 63 21 Q59 21 55 25Z" fill="#60412f" />' +
+        '<path d="M35 29 Q37 31 39 29 M61 27 Q63 29 65 27" fill="none" stroke="#754b36" stroke-width="1.4" stroke-linecap="round" />' +
         '<path d="M27 44 Q37 38 47 44 L49 72 L27 72 Z" fill="#b96a46" />' +
         '<path d="M53 42 Q63 36 73 42 L75 72 L52 72 Z" fill="#47784c" />' +
         '<path d="M31 48 Q46 57 50 60 M69 46 Q55 57 50 62" fill="none" stroke="#d9a27e" stroke-width="6" stroke-linecap="round" />' +
+        '<path class="hug-heart" d="M50 19 C47 15 41 17 42 22 C43 26 50 30 50 30 C50 30 57 26 58 22 C59 17 53 15 50 19 Z" fill="#df6844" />' +
         '<path d="M33 72 L31 86 M43 72 L44 86 M58 72 L57 86 M69 72 L71 86" fill="none" stroke="#6b503d" stroke-width="5" stroke-linecap="round" />' +
       '</g></svg>',
   },
@@ -91,9 +114,12 @@ const gestureDetails = {
       '<ellipse cx="50" cy="89" rx="30" ry="5" fill="#e8eee5" />' +
       '<g class="patting-arm">' +
         '<circle cx="37" cy="25" r="8" fill="#d9a27e" /><circle cx="65" cy="29" r="8" fill="#c88d6e" />' +
+        '<path d="M29 25 Q30 17 37 17 Q45 18 45 26 Q40 21 36 21 Q32 21 29 25Z M57 29 Q58 21 65 21 Q73 22 73 30 Q69 25 65 25 Q61 25 57 29Z" fill="#60412f" />' +
+        '<path d="M35 27 Q37 29 39 27 M63 31 Q65 33 67 31" fill="none" stroke="#754b36" stroke-width="1.4" stroke-linecap="round" />' +
         '<path d="M27 42 Q37 36 47 42 L49 73 L26 73 Z" fill="#b96a46" />' +
         '<path d="M55 45 Q65 39 75 45 L77 73 L54 73 Z" fill="#47784c" />' +
-        '<path d="M30 46 L22 60 M47 45 Q58 46 61 55 L66 51" fill="none" stroke="#d9a27e" stroke-width="6" stroke-linecap="round" />' +
+        '<path d="M30 46 L22 60" fill="none" stroke="#d9a27e" stroke-width="6" stroke-linecap="round" />' +
+        '<g class="patting-hand"><path d="M47 45 Q58 46 61 55 L66 51" fill="none" stroke="#d9a27e" stroke-width="6" stroke-linecap="round" /></g>' +
         '<path d="M34 73 L32 87 M44 73 L46 87 M60 73 L59 87 M71 73 L73 87" fill="none" stroke="#6b503d" stroke-width="5" stroke-linecap="round" />' +
       '</g></svg>',
   },
@@ -109,6 +135,8 @@ const gestureDetails = {
       '</g>' +
       '<g class="all-best-person">' +
         '<circle cx="49" cy="25" r="9" fill="#d9a27e" />' +
+        '<path d="M40 24 Q41 15 49 15 Q58 16 58 25 Q54 20 49 20 Q44 20 40 24Z" fill="#60412f" />' +
+        '<path d="M45 26 L46 26 M52 26 L53 26 M46 29 Q49 31 52 29" fill="none" stroke="#754b36" stroke-width="1.6" stroke-linecap="round" />' +
         '<path d="M39 42 Q49 35 59 42 L64 69 L59 73 L39 73 L34 69 Z" fill="#47784c" />' +
         '<path d="M38 45 L29 33 L24 27 M59 45 L68 32 L73 26" fill="none" stroke="#d9a27e" stroke-width="6" stroke-linecap="round" />' +
         '<path d="M40 73 L37 87 M57 73 L60 87" fill="none" stroke="#36543c" stroke-width="6" stroke-linecap="round" />' +
@@ -209,6 +237,7 @@ let inviteCode = "";
 let realtimeChannel = null;
 let toastTimer;
 let routeVersion = 0;
+const arrivalCelebrations = new Set();
 const blessingDrafts = new Map();
 const blessingGestureDrafts = new Map();
 let selectedGreetingGesture = "namaste";
@@ -234,6 +263,32 @@ function showToast(message) {
   }, 3200);
 }
 
+function playCelebration(host, kind) {
+  if (!host || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const existing = host.querySelector(":scope > .celebration-effect");
+  if (existing) existing.remove();
+
+  const layer = document.createElement("div");
+  layer.className = "celebration-effect celebration-effect--" + kind;
+  layer.setAttribute("aria-hidden", "true");
+  const points = [
+    [8, 27, -16], [18, 61, 12], [26, 17, -10], [36, 78, 15], [45, 24, -13],
+    [55, 73, 11], [64, 15, 14], [72, 60, -15], [82, 25, 12], [93, 70, -12],
+    [13, 88, 10], [31, 42, -14], [68, 43, 13], [87, 90, -10], [50, 8, 12],
+  ];
+  points.forEach(function (point, index) {
+    const spark = document.createElement("span");
+    spark.className = "celebration-spark celebration-spark--" + (index % 4);
+    spark.style.setProperty("--spark-x", point[0] + "%");
+    spark.style.setProperty("--spark-y", point[1] + "%");
+    spark.style.setProperty("--spark-drift", point[2] + "px");
+    spark.style.setProperty("--spark-delay", (index % 5) * 55 + "ms");
+    layer.appendChild(spark);
+  });
+  host.appendChild(layer);
+  window.setTimeout(function () { layer.remove(); }, 2300);
+}
+
 function escapeHTML(value) {
   return String(value || "").replace(/[&<>"']/g, function (character) {
     return {
@@ -249,7 +304,7 @@ function escapeHTML(value) {
 function renderGestureMoment(gestureKey) {
   if (!Object.prototype.hasOwnProperty.call(gestureDetails, gestureKey)) return "";
   const gesture = gestureDetails[gestureKey];
-  return '<div class="gesture-moment" role="img" aria-label="' + escapeHTML(gesture.description) + '">' +
+  return '<div class="gesture-moment gesture-moment--' + gestureKey + '" role="img" aria-label="' + escapeHTML(gesture.description) + '">' +
     gesture.svg +
     '<span class="gesture-caption">' + escapeHTML(gesture.label) + "</span></div>";
 }
@@ -571,6 +626,11 @@ function render() {
     inviteCodeDisplay.textContent = "Create a code to begin";
     copyInviteButton.disabled = true;
   }
+
+  if (!isStudent && !arrivalCelebrations.has(member.user_id)) {
+    arrivalCelebrations.add(member.user_id);
+    playCelebration(parentView, "arrival");
+  }
 }
 
 function showAppMessage(message, isError) {
@@ -664,6 +724,7 @@ async function routeForSession(activeSession) {
   showAppMessage("");
 
   if (!session || !session.user) {
+    arrivalCelebrations.clear();
     stopRealtime();
     document.querySelector("#account-email").hidden = true;
     document.querySelector("#signout-button").hidden = true;
@@ -935,6 +996,7 @@ inboxList.addEventListener("click", async function (event) {
       return;
     }
     await refreshWorkspaceData();
+    playCelebration(inboxList, "accept");
     showToast("Greeting accepted with love.");
     return;
   }
@@ -986,6 +1048,7 @@ inboxList.addEventListener("submit", async function (event) {
   blessingDrafts.delete(form.dataset.blessingForm);
   blessingGestureDrafts.delete(form.dataset.blessingForm);
   await refreshWorkspaceData();
+  playCelebration(inboxList, "blessing");
   showToast("Your blessing has been sent.");
 });
 
