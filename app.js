@@ -437,9 +437,37 @@ function render() {
   const ordered = greetings.slice().sort(function (first, second) {
     return new Date(second.created_at) - new Date(first.created_at);
   });
-  inboxList.innerHTML = ordered.length
-    ? ordered.map(renderInboxCard).join("")
-    : '<div class="inbox-empty"><strong>No greetings yet.</strong>When your child sends a greeting, it will appear here.</div>';
+  if (isStudent) {
+    inboxList.innerHTML = ordered.length
+      ? ordered.map(renderInboxCard).join("")
+      : '<div class="inbox-empty"><strong>No greetings yet.</strong>When your child sends a greeting, it will appear here.</div>';
+  } else {
+    const historyWasOpen = Boolean(document.querySelector("#inbox-history")?.open);
+    const needsResponse = ordered.filter(function (greeting) { return greeting.status !== "blessed"; });
+    const history = ordered.filter(function (greeting) { return greeting.status === "blessed"; });
+    const currentCards = needsResponse.length
+      ? needsResponse.map(renderInboxCard).join("")
+      : history.length
+        ? '<div class="inbox-empty caught-up-message"><strong>You’re all caught up</strong><span>Every greeting has received a response. New greetings will appear here.</span></div>'
+        : '<div class="inbox-empty caught-up-message"><strong>No greetings yet</strong><span>When your child sends a greeting, it will appear here.</span></div>';
+    const historySection = history.length
+      ? '<details class="inbox-history" id="inbox-history">' +
+          '<summary><span>History · previous blessings</span><span class="history-count">' + history.length + '</span></summary>' +
+          '<div class="history-list">' + history.map(renderInboxCard).join("") + '</div>' +
+        '</details>'
+      : "";
+
+    inboxList.innerHTML =
+      '<section class="inbox-queue" aria-labelledby="inbox-queue-heading">' +
+        '<h2 class="inbox-queue-heading" id="inbox-queue-heading">Needs your response</h2>' +
+        '<div class="inbox-queue-list">' + currentCards + '</div>' +
+      '</section>' + historySection;
+
+    if (historyWasOpen) {
+      const historyDetails = document.querySelector("#inbox-history");
+      if (historyDetails) historyDetails.open = true;
+    }
+  }
   greetingCount.textContent = greetingField.value.length + " / 240";
 
   if (inviteCode && !inviteBanner.hidden) {
