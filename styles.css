@@ -520,6 +520,16 @@ textarea::placeholder { color: #735a47; }
 .setup-option .field-label { margin-top: 12px; }
 .setup-option .second-label { margin-top: 18px; }
 .setup-option .primary-button { margin-top: 18px; }
+.gender-fieldset { min-width: 0; margin: 17px 0 0; padding: 0; border: 0; }
+.gender-fieldset legend { margin-bottom: 9px; }
+.setup-option .gender-fieldset legend { margin-top: 0; }
+.gender-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.gender-choice { display: flex; align-items: center; gap: 11px; min-height: 56px; padding: 12px 14px; border: 2px solid #edc18c; border-radius: 13px; background: #fffdf9; color: var(--ink); cursor: pointer; font-size: 17px; font-weight: 700; }
+.gender-choice:has(input:checked) { border-color: #c84632; background: #fff0df; box-shadow: 0 3px 0 rgba(198, 72, 50, .1); }
+.gender-choice:focus-within { outline: 3px solid rgba(200, 70, 50, .35); outline-offset: 2px; }
+.gender-choice input { flex: 0 0 22px; width: 22px; min-height: 22px; height: 22px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font: inherit; font-size: 16px; accent-color: #c84632; }
+.student-gender-form { margin-top: 18px; padding-top: 0; border-top: 0; }
+.student-gender-form .primary-button { margin-top: 20px; }
 
 .invite-banner { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 24px 0 -8px; padding: 20px 22px; border: 2px solid #edc18c; border-radius: 16px; background: linear-gradient(110deg, #fff0d6, #fff8e9); }
 .invite-banner strong { color: #633824; font-size: 20px; }
@@ -554,6 +564,8 @@ textarea::placeholder { color: #735a47; }
   .invite-actions code { width: 100%; text-align: center; }
   .secondary-button { flex: 1 1 0; }
   .setup-option { padding: 18px 15px; }
+  .gender-options { gap: 8px; }
+  .gender-choice { padding: 10px; font-size: 16px; }
   .account-settings-content { padding: 20px 16px; }
   .dialog-heading-row h2 { font-size: 23px; }
   .history-pagination { gap: 8px; font-size: 14px; }

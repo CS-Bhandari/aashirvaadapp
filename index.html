@@ -59,6 +59,13 @@
             <form id="create-family-form" class="setup-option">
               <h2>I’m the student</h2>
               <p>Create your family and share a one-time invite code with each relative you want to connect.</p>
+              <fieldset class="gender-fieldset">
+                <legend class="field-label">Student gender</legend>
+                <div class="gender-options">
+                  <label class="gender-choice"><input type="radio" name="gender" value="Male" required /><span>Male</span></label>
+                  <label class="gender-choice"><input type="radio" name="gender" value="Female" required /><span>Female</span></label>
+                </div>
+              </fieldset>
               <label class="field-label" for="student-name">Your name</label>
               <input id="student-name" name="displayName" type="text" maxlength="60" autocomplete="name" required placeholder="Your name" />
               <button class="primary-button" type="submit">Create family invite</button>
@@ -84,6 +91,23 @@
             </form>
           </div>
           <p id="setup-message" class="screen-message" role="status"></p>
+        </section>
+
+        <section id="student-gender-view" class="screen-card" aria-labelledby="student-gender-heading" hidden>
+          <p class="section-label">ONE QUICK PROFILE DETAIL</p>
+          <h1 id="student-gender-heading">Choose your student profile</h1>
+          <p class="panel-description">Select the gender for your student profile to continue to your family space.</p>
+          <form id="student-gender-form" class="student-gender-form">
+            <fieldset class="gender-fieldset">
+              <legend class="field-label">Student gender</legend>
+              <div class="gender-options">
+                <label class="gender-choice"><input type="radio" name="gender" value="Male" required /><span>Male</span></label>
+                <label class="gender-choice"><input type="radio" name="gender" value="Female" required /><span>Female</span></label>
+              </div>
+            </fieldset>
+            <button class="primary-button" type="submit">Save and continue</button>
+          </form>
+          <p id="student-gender-message" class="screen-message" role="status" hidden></p>
         </section>
 
         <section id="app-view" aria-live="polite" hidden>

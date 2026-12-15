@@ -232,6 +232,7 @@ const screens = {
   loading: document.querySelector("#loading-view"),
   auth: document.querySelector("#auth-view"),
   setup: document.querySelector("#setup-view"),
+  studentGender: document.querySelector("#student-gender-view"),
   app: document.querySelector("#app-view"),
 };
 
@@ -948,7 +949,7 @@ async function routeForSession(activeSession) {
 
   const result = await supabaseClient
     .from("family_members")
-    .select("family_id,user_id,role,display_name,relationship")
+    .select("family_id,user_id,role,display_name,relationship,gender")
     .eq("user_id", session.user.id)
     .maybeSingle();
 
@@ -956,9 +957,10 @@ async function routeForSession(activeSession) {
 
   if (result.error) {
     showScreen("setup");
-    setMessage(document.querySelector("#setup-message"),
-      "The shared database is not ready yet. Follow SUPABASE_SETUP.md and run supabase/schema.sql. Details: " + result.error.message,
-      true);
+    const setupMessage = result.error.message.toLowerCase().includes("gender")
+      ? "Student gender support needs one safe Supabase update. Run supabase/migrations/20261215_add_student_gender.sql in the SQL Editor, then refresh. Existing family data is preserved. Details: "
+      : "The shared database is not ready yet. Follow SUPABASE_SETUP.md and run the required database setup. Details: ";
+    setMessage(document.querySelector("#setup-message"), setupMessage + result.error.message, true);
     return;
   }
 
@@ -969,6 +971,11 @@ async function routeForSession(activeSession) {
   }
 
   member = result.data;
+  if (member.role === "student" && !member.gender) {
+    showScreen("studentGender");
+    return;
+  }
+
   try {
     await fetchWorkspaceData();
     if (thisRoute !== routeVersion) return;
@@ -983,6 +990,11 @@ async function routeForSession(activeSession) {
 
 function friendlyError(error) {
   const message = error && error.message ? error.message : "Something went wrong. Please try again.";
+  const lowerMessage = message.toLowerCase();
+  if (lowerMessage.includes("set_student_gender") || lowerMessage.includes("gender") ||
+      (lowerMessage.includes("create_family_with_invite") && lowerMessage.includes("schema cache"))) {
+    return "Student gender support needs one safe Supabase update. Run supabase/migrations/20261215_add_student_gender.sql in the SQL Editor, then refresh. Existing family data is preserved.";
+  }
   if (message.includes("send_greeting_with_gesture") || message.includes("send_blessing_with_gesture") || message.includes("schema cache")) {
     return "Gesture choices need a one-time Supabase update. Ask the app owner to run supabase/migrations/20261214_add_gesture_choices.sql, then refresh.";
   }
@@ -1061,6 +1073,7 @@ document.querySelector("#create-family-form").addEventListener("submit", async f
 
   const result = await supabaseClient.rpc("create_family_with_invite", {
     p_display_name: form.elements.displayName.value.trim(),
+    p_gender: form.elements.gender.value,
   });
   button.disabled = false;
 
@@ -1073,6 +1086,29 @@ document.querySelector("#create-family-form").addEventListener("submit", async f
   inviteCode = row ? row.invite_code : "";
   await routeForSession(session);
   showToast("Your family connection is ready. Share the invite code with a relative.");
+});
+
+document.querySelector("#student-gender-form").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  if (!supabaseClient || !session || !session.user) return;
+
+  const form = event.currentTarget;
+  const button = form.querySelector("button[type=submit]");
+  const message = document.querySelector("#student-gender-message");
+  button.disabled = true;
+  setMessage(message, "Saving your student profile…");
+
+  const result = await supabaseClient.rpc("set_student_gender", {
+    p_gender: form.elements.gender.value,
+  });
+  button.disabled = false;
+  if (result.error) {
+    setMessage(message, friendlyError(result.error), true);
+    return;
+  }
+
+  await routeForSession(session);
+  showToast("Your student profile is ready.");
 });
 
 document.querySelector("#join-family-form").addEventListener("submit", async function (event) {
