@@ -275,6 +275,8 @@ let historyOpen = false;
 let historyLoading = false;
 let historyError = "";
 let historyRequestVersion = 0;
+let studentBlessingRefreshTimer = null;
+const studentBlessingCelebrations = new Set();
 
 function showScreen(name) {
   Object.entries(screens).forEach(function (entry) {
@@ -522,6 +524,7 @@ function renderConnectionTimeline() {
     return;
   }
   exchangeList.hidden = false;
+  unobserveGestureMoments(exchangeList);
 
   const ordered = greetings.slice().sort(function (first, second) {
     return new Date(second.created_at) - new Date(first.created_at);
@@ -551,81 +554,100 @@ function renderConnectionTimeline() {
       return new Date(second.createdAt) - new Date(first.createdAt);
     });
   }
-  items = items.slice(0, 3);
+  const activeContent = items.length
+    ? '<section class="student-active-blessings" aria-labelledby="student-active-heading">' +
+        '<h2 class="student-active-heading" id="student-active-heading">In progress <span class="history-count">' + items.length + '</span></h2>' +
+        '<div class="student-active-list">' + items.map(function (item) {
+          return item.kind === "broadcast"
+            ? renderStudentBroadcast(item)
+            : renderStudentGreeting(item.greeting);
+        }).join("") + '</div></section>'
+    : '<div class="inbox-empty caught-up-message"><strong>' +
+        (historyTotal ? "You’re all caught up" : "No greetings yet") +
+      '</strong><span>' +
+        (historyTotal
+          ? "Your family has answered every greeting. New blessings will appear here."
+          : "Your greetings and blessings will appear here.") +
+      '</span></div>';
 
-  if (items.length === 0) {
-    const emptyMessage = member.role === "parent"
-      ? "Your child's greetings will appear here."
-      : "Your greetings and blessings will appear here.";
-    exchangeList.innerHTML = '<div class="exchange-empty">' + emptyMessage + "</div>";
-    return;
-  }
+  exchangeList.innerHTML = activeContent + renderHistorySection();
+  observeGestureMoments(exchangeList);
+}
 
-  exchangeList.innerHTML = items.map(function (item) {
-    if (item.kind === "broadcast") {
-      const greeting = item.greetings[0];
-      const replies = item.greetings.map(function (reply) {
-        const relative = familyMembers.find(function (person) {
-          return person.user_id === reply.recipient_user_id;
-        });
-        if (!relative) {
-          if (reply.status === "blessed") {
-            return '<li><div class="broadcast-reply-line">' + renderGestureMark(reply.blessing_gesture) +
-              '<span><strong>Earlier family blessing:</strong> ' + escapeHTML(reply.blessing) + "</span></div></li>";
-          }
-          if (reply.status === "accepted") {
-            return "<li>A family member accepted your greeting. A blessing is on the way.</li>";
-          }
-          return "<li>Waiting for a family member to respond.</li>";
-        }
-
-        const relativeLabel = relative.relationship + " " + relative.display_name;
-        if (reply.status === "blessed") {
-          return '<li><div class="broadcast-reply-line">' + renderGestureMark(reply.blessing_gesture, relative.relationship) +
-            '<span><strong>' + escapeHTML(relativeLabel) + ' has blessed you with:</strong> ' +
-            escapeHTML(reply.blessing) + "</span></div></li>";
-        }
-        if (reply.status === "accepted") {
-          return "<li><strong>" + escapeHTML(relativeLabel) + "</strong> accepted your greeting; a blessing is on the way.</li>";
-        }
-        return "<li>Waiting for <strong>" + escapeHTML(relativeLabel) + "</strong> to reply.</li>";
-      }).join("");
-
-      return '<article class="exchange-item broadcast-exchange-item">' +
-        '<div class="exchange-meta">' +
-          '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">♡</span>Your greeting · to All family members</span>' +
-          '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
-        "</div>" +
-        renderGestureMoment(greeting.greeting_gesture) +
-        '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
-        '<p class="broadcast-replies-heading"><strong>Replies so far</strong></p>' +
-        '<ul class="broadcast-replies">' + replies + "</ul>" +
-      "</article>";
+function renderStudentBroadcast(item) {
+  const greeting = item.greetings[0];
+  const replies = item.greetings.map(function (reply) {
+    const relative = familyMembers.find(function (person) {
+      return person.user_id === reply.recipient_user_id;
+    });
+    const relativeLabel = relative
+      ? relative.relationship + " " + relative.display_name
+      : "A family member";
+    if (reply.status === "blessed") {
+      return '<li><div class="broadcast-reply-line">' + renderGestureMark(reply.blessing_gesture, relative && relative.relationship) +
+        '<span><strong>' + escapeHTML(relativeLabel) + ' has blessed you:</strong> ' + escapeHTML(reply.blessing) + "</span></div></li>";
     }
-
-    const greeting = item.greeting;
-    const isBlessed = greeting.status === "blessed";
-    const sender = member.role === "parent"
-      ? "From " + getSenderName(greeting)
-      : "Your greeting · to " + greeting.recipient;
-    const statusClass = isBlessed ? "blessed" : "";
-    const blessing = isBlessed
-      ? '<div class="blessing-response">' + renderGestureMoment(greeting.blessing_gesture, undefined, member.role === "parent" ? member.relationship : (familyMembers.find(function (person) { return person.user_id === greeting.recipient_user_id; }) || {}).relationship) +
-        '<div class="blessing-preview">' + escapeHTML(greeting.blessing) + "</div></div>"
-      : "";
-    const avatar = member.role === "parent" ? "A" : "♡";
-
-    return '<article class="exchange-item ' + (isBlessed ? "is-blessed" : "") + '">' +
-      '<div class="exchange-meta">' +
-        '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">' + avatar + "</span>" + escapeHTML(sender) + "</span>" +
-        '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
-      "</div>" +
-      renderGestureMoment(greeting.greeting_gesture) +
-      '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
-      '<span class="exchange-status ' + statusClass + '">' + statusText(greeting.status) + "</span>" +
-      blessing +
-    "</article>";
+    return reply.status === "accepted"
+      ? "<li><strong>" + escapeHTML(relativeLabel) + "</strong> accepted your greeting; a blessing is on the way.</li>"
+      : "<li>Waiting for <strong>" + escapeHTML(relativeLabel) + "</strong> to reply.</li>";
   }).join("");
+
+  return '<article class="exchange-item student-active-item broadcast-exchange-item" data-greeting-ids="' + escapeHTML(item.greetings.map(function (row) { return row.id; }).join(",")) + '">' +
+    '<div class="exchange-meta">' +
+      '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">♡</span>Your greeting · to All family members</span>' +
+      '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
+    "</div>" +
+    renderGestureMoment(greeting.greeting_gesture) +
+    '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
+    '<p class="broadcast-replies-heading"><strong>Replies so far</strong></p>' +
+    '<ul class="broadcast-replies">' + replies + "</ul>" +
+  "</article>";
+}
+
+function renderStudentGreeting(greeting) {
+  const isBlessed = greeting.status === "blessed";
+  const blessingRecipient = greeting.recipient_user_id
+    ? familyMembers.find(function (person) { return person.user_id === greeting.recipient_user_id; })
+    : familyMembers.find(function (person) {
+        return person.role === "parent" && person.relationship === greeting.recipient;
+      });
+  const blessing = isBlessed
+    ? '<div class="blessing-response">' + renderGestureMoment(greeting.blessing_gesture, undefined, blessingRecipient && blessingRecipient.relationship) +
+      '<div class="blessing-preview">' + escapeHTML(greeting.blessing) + "</div></div>"
+    : "";
+  return '<article class="exchange-item student-active-item" data-greeting-ids="' + escapeHTML(greeting.id) + '">' +
+    '<div class="exchange-meta">' +
+      '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">♡</span>Your greeting · to ' + escapeHTML(greeting.recipient) + "</span>" +
+      '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
+    "</div>" +
+    renderGestureMoment(greeting.greeting_gesture) +
+    '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
+    '<span class="exchange-status ' + (isBlessed ? "blessed" : "") + '">' + statusText(greeting.status) + "</span>" +
+    blessing +
+  "</article>";
+}
+
+function renderStudentHistoryCard(greeting) {
+  const recipient = greeting.recipient_user_id
+    ? familyMembers.find(function (person) { return person.user_id === greeting.recipient_user_id; })
+    : familyMembers.find(function (person) {
+        return person.role === "parent" && person.relationship === greeting.recipient;
+      });
+  const recipientLabel = greeting.recipient === "All family members" && recipient
+    ? "All family · " + recipient.relationship + " " + recipient.display_name
+    : greeting.recipient;
+  const relationship = recipient ? recipient.relationship : greeting.recipient;
+  return '<article class="exchange-item exchange-item--history is-blessed">' +
+    '<div class="exchange-meta">' +
+      '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">♡</span>Your greeting · to ' + escapeHTML(recipientLabel) + "</span>" +
+      '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
+    "</div>" +
+    renderGestureMoment(greeting.greeting_gesture) +
+    '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
+    '<span class="exchange-status blessed">Blessing received</span>' +
+    '<div class="blessing-response">' + renderGestureMoment(greeting.blessing_gesture, undefined, relationship) +
+      '<div class="blessing-preview">' + escapeHTML(greeting.blessing) + "</div></div>" +
+  "</article>";
 }
 
 function renderInboxCard(greeting) {
@@ -681,7 +703,7 @@ function renderInboxCard(greeting) {
 }
 
 function renderHistorySection() {
-  if (member.role !== "parent" || historyTotal === 0) return "";
+  if (!member || historyTotal === 0) return "";
 
   const pageCount = Math.ceil(historyTotal / HISTORY_PAGE_SIZE);
   let content = "";
@@ -691,7 +713,8 @@ function renderHistorySection() {
     content = '<div class="history-state history-state--error" role="alert">' + escapeHTML(historyError) +
       ' <button class="history-retry" type="button" data-history-retry>Try again</button></div>';
   } else if (historyRows.length) {
-    content = '<div class="history-list">' + historyRows.map(renderInboxCard).join("") + '</div>';
+    const renderCard = member.role === "parent" ? renderInboxCard : renderStudentHistoryCard;
+    content = '<div class="history-list">' + historyRows.map(renderCard).join("") + '</div>';
   } else {
     content = '<div class="history-state">No previous blessings on this page.</div>';
   }
@@ -713,7 +736,7 @@ function renderHistorySection() {
 }
 
 async function loadHistoryPage(page) {
-  if (!member || member.role !== "parent") return;
+  if (!member) return;
   const pageCount = Math.ceil(historyTotal / HISTORY_PAGE_SIZE);
   historyPage = Math.max(0, Math.min(Number(page) || 0, Math.max(0, pageCount - 1)));
   historyOpen = true;
@@ -754,6 +777,38 @@ async function loadHistoryPage(page) {
   render();
 }
 
+function handleHistoryControl(event) {
+  const historySummary = event.target.closest("[data-history-toggle]");
+  if (historySummary) {
+    event.preventDefault();
+    historyOpen = !historyOpen;
+    historyRequestVersion += 1;
+    if (!historyOpen) {
+      historyRows = [];
+      historyLoading = false;
+      historyError = "";
+      render();
+    } else {
+      historyPage = 0;
+      loadHistoryPage(historyPage);
+    }
+    return true;
+  }
+
+  const historyPageButton = event.target.closest("[data-history-page]");
+  if (historyPageButton) {
+    loadHistoryPage(historyPageButton.dataset.historyPage);
+    return true;
+  }
+
+  const historyRetryButton = event.target.closest("[data-history-retry]");
+  if (historyRetryButton) {
+    loadHistoryPage(historyPage);
+    return true;
+  }
+  return false;
+}
+
 function render() {
   if (!member) return;
 
@@ -783,9 +838,7 @@ function render() {
     return new Date(second.created_at) - new Date(first.created_at);
   });
   if (isStudent) {
-    inboxList.innerHTML = ordered.length
-      ? ordered.map(renderInboxCard).join("")
-      : '<div class="inbox-empty"><strong>No greetings yet.</strong>When your child sends a greeting, it will appear here.</div>';
+    inboxList.innerHTML = "";
   } else {
     const needsResponse = ordered.filter(function (greeting) { return greeting.status !== "blessed"; }).reverse();
     const currentCards = needsResponse.length
@@ -830,21 +883,20 @@ async function fetchWorkspaceData() {
     .from("greetings")
     .select("id,family_id,sender_id,recipient,recipient_user_id,broadcast_id,greeting,greeting_gesture,status,blessing,blessing_gesture,created_at,accepted_at,blessed_at")
     .eq("family_id", member.family_id)
+    .neq("status", "blessed")
     .order("created_at", { ascending: false });
-  const historyCountQuery = member.role === "parent"
-    ? supabaseClient
-        .from("greetings")
-        .select("id", { count: "exact", head: true })
-        .eq("family_id", member.family_id)
-        .eq("status", "blessed")
-    : Promise.resolve({ data: null, error: null, count: 0 });
+  const historyCountQuery = supabaseClient
+    .from("greetings")
+    .select("id", { count: "exact", head: true })
+    .eq("family_id", member.family_id)
+    .eq("status", "blessed");
 
   const results = await Promise.all([
     supabaseClient
       .from("family_members")
       .select("family_id,user_id,role,display_name,relationship,created_at")
       .eq("family_id", member.family_id),
-    member.role === "parent" ? greetingsQuery.neq("status", "blessed") : greetingsQuery,
+    greetingsQuery,
     historyCountQuery,
   ]);
 
@@ -853,23 +905,15 @@ async function fetchWorkspaceData() {
   if (results[2].error) throw results[2].error;
   familyMembers = results[0].data || [];
   greetings = results[1].data || [];
-  if (member.role === "parent") {
-    historyTotal = results[2].count || 0;
-    const lastPage = Math.max(0, Math.ceil(historyTotal / HISTORY_PAGE_SIZE) - 1);
-    historyPage = Math.min(historyPage, lastPage);
-    if (!historyTotal) historyOpen = false;
-    historyRows = [];
-    historyError = "";
-    historyLoading = historyOpen && historyTotal > 0;
-  } else {
-    historyTotal = 0;
-    historyRows = [];
-    historyOpen = false;
-    historyLoading = false;
-    historyError = "";
-  }
+  historyTotal = results[2].count || 0;
+  const lastPage = Math.max(0, Math.ceil(historyTotal / HISTORY_PAGE_SIZE) - 1);
+  historyPage = Math.min(historyPage, lastPage);
+  if (!historyTotal) historyOpen = false;
+  historyRows = [];
+  historyError = "";
+  historyLoading = historyOpen && historyTotal > 0;
   render();
-  if (member.role === "parent" && historyOpen && historyTotal > 0) {
+  if (historyOpen && historyTotal > 0) {
     await loadHistoryPage(historyPage);
   }
 }
@@ -888,6 +932,35 @@ function stopRealtime() {
   realtimeChannel = null;
 }
 
+function handleGreetingRealtimeChange(payload) {
+  const updatedGreeting = payload && payload.new;
+  if (member && member.role === "student" && updatedGreeting && updatedGreeting.status === "blessed") {
+    const greetingId = String(updatedGreeting.id || "");
+    if (greetingId && !studentBlessingCelebrations.has(greetingId)) {
+      studentBlessingCelebrations.add(greetingId);
+      greetings = [updatedGreeting].concat(greetings.filter(function (greeting) { return greeting.id !== greetingId; }));
+      historyTotal += 1;
+      renderConnectionTimeline();
+      exchangeList.querySelectorAll("[data-greeting-ids]").forEach(function (card) {
+        if (card.dataset.greetingIds.split(",").includes(greetingId)) {
+          card.classList.add("is-blessing-complete");
+        }
+      });
+      playCelebration(exchangeList, "blessing");
+      showToast("A family blessing arrived. It will be saved in History.");
+      if (!studentBlessingRefreshTimer) {
+        studentBlessingRefreshTimer = window.setTimeout(function () {
+          studentBlessingRefreshTimer = null;
+          refreshWorkspaceData();
+        }, 1700);
+      }
+      return;
+    }
+  }
+  if (member && member.role === "student" && studentBlessingRefreshTimer) return;
+  refreshWorkspaceData();
+}
+
 function startRealtime() {
   stopRealtime();
   if (!member) return;
@@ -900,7 +973,7 @@ function startRealtime() {
       schema: "public",
       table: "greetings",
       filter: familyFilter,
-    }, refreshWorkspaceData)
+    }, handleGreetingRealtimeChange)
     .on("postgres_changes", {
       event: "*",
       schema: "public",
@@ -909,7 +982,9 @@ function startRealtime() {
     }, function () {
       // A used one-time code should not remain displayed after a relative joins.
       inviteCode = "";
-      refreshWorkspaceData();
+      if (!(member && member.role === "student" && studentBlessingRefreshTimer)) {
+        refreshWorkspaceData();
+      }
     })
     .subscribe(function (status) {
       if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
@@ -924,6 +999,9 @@ async function routeForSession(activeSession) {
 
   if (nextUserId !== currentUserId) {
     stopRealtime();
+    if (studentBlessingRefreshTimer) window.clearTimeout(studentBlessingRefreshTimer);
+    studentBlessingRefreshTimer = null;
+    studentBlessingCelebrations.clear();
     currentUserId = nextUserId;
     member = null;
     familyMembers = [];
@@ -1336,34 +1414,7 @@ document.querySelector("#greeting-form").addEventListener("submit", async functi
 });
 
 inboxList.addEventListener("click", async function (event) {
-  const historySummary = event.target.closest("[data-history-toggle]");
-  if (historySummary) {
-    event.preventDefault();
-    historyOpen = !historyOpen;
-    historyRequestVersion += 1;
-    if (!historyOpen) {
-      historyRows = [];
-      historyLoading = false;
-      historyError = "";
-      render();
-    } else {
-      historyPage = 0;
-      loadHistoryPage(historyPage);
-    }
-    return;
-  }
-
-  const historyPageButton = event.target.closest("[data-history-page]");
-  if (historyPageButton) {
-    loadHistoryPage(historyPageButton.dataset.historyPage);
-    return;
-  }
-
-  const historyRetryButton = event.target.closest("[data-history-retry]");
-  if (historyRetryButton) {
-    loadHistoryPage(historyPage);
-    return;
-  }
+  if (handleHistoryControl(event)) return;
 
   const gestureChoice = event.target.closest("[data-gesture-choice][data-gesture-type='blessing']");
   if (gestureChoice) {
@@ -1407,6 +1458,10 @@ inboxList.addEventListener("click", async function (event) {
       button.classList.toggle("selected", button === phraseButton);
     });
   }
+});
+
+exchangeList.addEventListener("click", function (event) {
+  handleHistoryControl(event);
 });
 
 inboxList.addEventListener("input", function (event) {
