@@ -16,11 +16,15 @@ After that initial gesture migration has been applied, run `supabase/migrations/
 
 For the personalized relative connections view, run `supabase/migrations/20261214_limit_relative_family_visibility.sql`. Students retain visibility of all family members; each relative can see their own membership and the student's membership only.
 
+For student profiles, run `supabase/migrations/20261215_add_student_gender.sql`. It adds a Male/Female choice to student setup and prompts existing students whose profile has no saved choice. This migration adds a nullable column and protected functions; it does not delete or reset family data.
+
+For the expanded family relations, run `supabase/migrations/20261215_expand_family_relationships.sql` after the student gender migration. New relatives can select Mummy, Papa, Paternal Uncle, Maternal Uncle, Paternal Aunt, Maternal Aunt, Elder Sister, Elder Brother, or Guardian. Existing Uncle/Aunt accounts are asked to select their side the next time they sign in; no existing messages are reassigned or deleted.
+
 Keep the `private` database schema out of the Data API's exposed schemas. The browser calls small functions in `public`; those functions call the protected routines in `private`.
 
 Students can choose **Namaste**, **Standing namaste**, **Touching feet**, **Yes**, **No**, or **Need permission** for each greeting. Relatives can choose **Blessing hand**, **Warm hug**, **Pat on the back**, **All the best**, **Meal check-in**, or **Permission granted** for each blessing. The chosen animation and text are saved together and visible on the other family members' views. The original **Namaste** and **Blessing hand** choices remain the defaults.
 
-Students can read all greetings in their family. A parent or guardian can read, accept, and bless greetings addressed to their selected relation: **Mummy, Papa, Uncle, Aunt, or Guardian**. A greeting addressed to **All family members** gives each connected relative their own response, so each can accept it and send an individual blessing. Sending, accepting, and blessing use database functions that enforce these rules.
+Students can read all greetings in their family. A family member can read, accept, and bless greetings addressed to their selected relation. A greeting addressed to **All family members** gives each connected relative their own response, so each can accept it and send an individual blessing. Sending, accepting, and blessing use database functions that enforce these rules.
 
 ## 3. Add the public project settings
 
@@ -47,7 +51,7 @@ If you will also test with a local web server, add that exact local address to t
 
 ## 5. Publish the updated frontend
 
-First run `supabase/migrations/20261214_add_gesture_choices.sql` in the existing Supabase project's SQL Editor. Then commit and push the updated `index.html`, `styles.css`, `app.js`, `supabase/config.toml`, `supabase/functions/delete-account/index.ts`, and this setup guide to the repository's `main` branch. GitHub Pages serves the frontend; the Edge Function must also be deployed separately in Supabase. Keep the existing `supabase-config.js` project settings unchanged.
+First run the required migrations in the existing Supabase project's SQL Editor, including `supabase/migrations/20261215_add_student_gender.sql` and then `supabase/migrations/20261215_expand_family_relationships.sql`. Then commit and push the updated `index.html`, `styles.css`, `app.js`, both migrations, `supabase/config.toml`, `supabase/functions/delete-account/index.ts`, and this setup guide to the repository's `main` branch. GitHub Pages serves the frontend; the Edge Function must also be deployed separately in Supabase. Keep the existing `supabase-config.js` project settings unchanged.
 
 ## 6. Deploy account deletion
 

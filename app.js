@@ -233,6 +233,7 @@ const screens = {
   auth: document.querySelector("#auth-view"),
   setup: document.querySelector("#setup-view"),
   studentGender: document.querySelector("#student-gender-view"),
+  legacyRelationship: document.querySelector("#legacy-relationship-view"),
   app: document.querySelector("#app-view"),
 };
 
@@ -337,10 +338,23 @@ function escapeHTML(value) {
 function normalizeEmojiRole(relationship) {
   const role = String(relationship || "").toLowerCase();
   if (role.includes("mummy") || role === "mother" || role === "maa") return "mummy";
-  if (role.includes("aunt")) return "aunty";
+  if (role === "aunt") return "aunty";
   if (role === "papa" || role === "father") return "papa";
-  if (role.includes("uncle")) return "uncle";
+  if (role === "uncle") return "uncle";
   return "";
+}
+
+function prepareLegacyRelationshipChoice(relationship) {
+  const options = relationship === "Uncle"
+    ? ["Paternal Uncle", "Maternal Uncle"]
+    : ["Paternal Aunt", "Maternal Aunt"];
+  const select = document.querySelector("#legacy-relationship-choice");
+  select.innerHTML = '<option value="" selected disabled>Choose your relation</option>' +
+    options.map(function (option) {
+      return '<option value="' + escapeHTML(option) + '">' + escapeHTML(option) + '</option>';
+    }).join("");
+  document.querySelector("#legacy-relationship-description").textContent =
+    "Your account is still listed as “" + relationship + "”. Choose the correct side of the family to continue. Your existing greetings and blessings will remain in your history.";
 }
 
 function roleEmojiUrl(gestureKey, relationship) {
@@ -975,6 +989,11 @@ async function routeForSession(activeSession) {
     showScreen("studentGender");
     return;
   }
+  if (member.role === "parent" && (member.relationship === "Uncle" || member.relationship === "Aunt")) {
+    prepareLegacyRelationshipChoice(member.relationship);
+    showScreen("legacyRelationship");
+    return;
+  }
 
   try {
     await fetchWorkspaceData();
@@ -994,6 +1013,16 @@ function friendlyError(error) {
   if (lowerMessage.includes("set_student_gender") || lowerMessage.includes("gender") ||
       (lowerMessage.includes("create_family_with_invite") && lowerMessage.includes("schema cache"))) {
     return "Student gender support needs one safe Supabase update. Run supabase/migrations/20261215_add_student_gender.sql in the SQL Editor, then refresh. Existing family data is preserved.";
+  }
+  if (lowerMessage.includes("update_parent_relationship") || lowerMessage.includes("paternal uncle") ||
+      lowerMessage.includes("paternal aunt") || lowerMessage.includes("elder sister") ||
+      lowerMessage.includes("elder brother") ||
+      lowerMessage.includes("family_members_relationship_check") ||
+      lowerMessage.includes("greetings_recipient_check") ||
+      lowerMessage.includes("choose a valid relation") ||
+      lowerMessage.includes("choose a valid family recipient") ||
+      lowerMessage.includes("choose mummy, papa, uncle")) {
+    return "The expanded family relations need one safe Supabase update. Run supabase/migrations/20261215_expand_family_relationships.sql in the SQL Editor, then refresh. Existing greetings and blessings are preserved.";
   }
   if (message.includes("send_greeting_with_gesture") || message.includes("send_blessing_with_gesture") || message.includes("schema cache")) {
     return "Gesture choices need a one-time Supabase update. Ask the app owner to run supabase/migrations/20261214_add_gesture_choices.sql, then refresh.";
@@ -1109,6 +1138,29 @@ document.querySelector("#student-gender-form").addEventListener("submit", async 
 
   await routeForSession(session);
   showToast("Your student profile is ready.");
+});
+
+document.querySelector("#legacy-relationship-form").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  if (!supabaseClient || !session || !session.user) return;
+
+  const form = event.currentTarget;
+  const button = form.querySelector("button[type=submit]");
+  const message = document.querySelector("#legacy-relationship-message");
+  button.disabled = true;
+  setMessage(message, "Saving your relation…");
+
+  const result = await supabaseClient.rpc("update_parent_relationship", {
+    p_relationship: form.elements.relationship.value,
+  });
+  button.disabled = false;
+  if (result.error) {
+    setMessage(message, friendlyError(result.error), true);
+    return;
+  }
+
+  await routeForSession(session);
+  showToast("Your family relation is updated.");
 });
 
 document.querySelector("#join-family-form").addEventListener("submit", async function (event) {
