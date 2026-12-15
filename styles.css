@@ -327,7 +327,17 @@ textarea::placeholder { color: #735a47; }
 .connection-card .section-label { margin-bottom: 14px; }
 .family-name { margin: 0 0 22px; padding-bottom: 18px; border-bottom: 2px solid var(--soft-border); color: var(--ink); font-size: 23px; font-weight: 700; }
 .family-name span { color: var(--muted); font-size: 16px; font-weight: 400; }
-.exchange-list { display: flex; flex-direction: column; gap: 12px; }
+.exchange-list { position: relative; display: flex; flex-direction: column; gap: 12px; }
+.student-active-blessings { display: grid; gap: 12px; }
+.student-active-heading { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; color: var(--ink); font-size: 20px; }
+.student-active-list { display: flex; flex-direction: column; gap: 12px; }
+.student-active-item.is-blessing-complete { animation: student-blessing-complete 1.7s ease both; }
+.exchange-item--history { background: #f5faed; }
+@keyframes student-blessing-complete {
+  0%, 100% { border-color: #c2d8af; box-shadow: 0 4px 0 rgba(89, 155, 92, .12); transform: scale(1); }
+  28% { border-color: #72a86a; box-shadow: 0 0 0 5px rgba(113, 170, 101, .18), 0 7px 18px rgba(89, 155, 92, .2); transform: scale(1.015); }
+  62% { border-color: #9abf82; box-shadow: 0 0 0 2px rgba(113, 170, 101, .1), 0 5px 12px rgba(89, 155, 92, .14); transform: scale(1.005); }
+}
 .exchange-empty { padding: 16px; border: 1px solid var(--soft-border); border-radius: 8px; color: var(--muted); font-size: 16px; line-height: 1.5; }
 .exchange-item { padding: 17px; border: 2px solid var(--soft-border); border-radius: 14px; background: #fffefa; }
 .exchange-item.is-blessed { border-color: #c2d8af; background: #f5faed; }
@@ -472,7 +482,7 @@ textarea::placeholder { color: #735a47; }
   .namaste-person, .standing-person, .pranam-bowing-person, .blessing-raised-arm, .blessing-rays,
   .hugging-people, .hug-heart, .patting-hand, .all-best-person, .all-best-stars, .meal-steam,
   .permission-check, .yes-check, .no-mark, .permission-raised-hand, .gesture-photo, .gesture-moment::before,
-  .celebration-effect::before, .celebration-spark { animation: none !important; }
+  .celebration-effect::before, .celebration-spark, .student-active-item.is-blessing-complete { animation: none !important; }
   .celebration-effect { display: none !important; }
 }
 
