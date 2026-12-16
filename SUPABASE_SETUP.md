@@ -2,27 +2,32 @@
 
 This app is still hosted as a static GitHub Pages site. Supabase supplies the shared database and account service that let two different devices exchange greetings.
 
-## 1. Create a Supabase project
+## 1. Open the Aashirvaad Supabase project
 
-Create a project in Supabase and wait until its database is ready. Keep the project dashboard open.
+This guide covers the existing Aashirvaad database and its rollout migrations. The base schema is maintained outside this source folder, so this folder alone is not enough to bootstrap a new Supabase project. Keep the existing project dashboard open.
 
-## 2. Create or update the database
+## 2. Update the existing database
 
-For a new project, open the Supabase **SQL Editor**, paste all of `supabase/schema.sql`, and run it.
+This source folder contains rollout migrations for the existing Aashirvaad database. The database must already have the original `family_members` and `greetings` tables and the protected functions used by the app. The base schema file is not included in this folder.
 
-For the existing Aashirvaad project where the first gesture preview already works, run `supabase/migrations/20261214_add_gesture_choices.sql` in a new SQL Editor query before publishing the updated frontend. It safely adds the expanded gesture options and two protected send functions. It does not reset or delete family members or greetings. Existing messages keep their current gestures.
+If they have not already been applied, run these migrations in the Supabase **SQL Editor**, in order:
 
-After that initial gesture migration has been applied, run `supabase/migrations/20261214_expand_gesture_choices.sql` to enable the newer gesture choices below. This only updates the allowed gesture keys; it keeps all existing greeting and blessing records.
+1. `supabase/migrations/20261215_add_student_gender.sql`
+2. `supabase/migrations/20261215_expand_family_relationships.sql`
+3. `supabase/migrations/20261216_simplify_roles_and_emoji_ids.sql`
+4. `supabase/migrations/20261216120000_remove_guardian_and_limit_text.sql`
 
-For the personalized relative connections view, run `supabase/migrations/20261214_limit_relative_family_visibility.sql`. Students retain visibility of all family members; each relative can see their own membership and the student's membership only.
+If migrations 1–3 are already applied, run only migration 4. Do not rerun an older family-relations or gesture migration after migrations 3 or 4, because it restores removed roles and gesture-name allowlists.
 
-For student profiles, run `supabase/migrations/20261215_add_student_gender.sql`. It adds a Male/Female choice to student setup and prompts existing students whose profile has no saved choice. This migration adds a nullable column and protected functions; it does not delete or reset family data.
+Migration 3 combines saved Paternal/Maternal Uncle relations into Uncle and Paternal/Maternal Aunt relations into Aunt, updates matching greeting recipient labels, and preserves greeting/blessing text and history. It also removes the database's fixed gesture-name allowlists. New messages store an opaque visual asset ID in the existing gesture columns; they do not map an image to a specific phrase or gesture meaning.
 
-For the expanded family relations, run `supabase/migrations/20261215_expand_family_relationships.sql` after the student gender migration. New relatives can select Mummy, Papa, Paternal Uncle, Maternal Uncle, Paternal Aunt, Maternal Aunt, Elder Sister, Elder Brother, or Guardian. Existing Uncle/Aunt accounts are asked to select their side the next time they sign in; no existing messages are reassigned or deleted.
+Migration 4 removes Guardian from new relative sign-ups and student recipient choices. Existing Guardian accounts and old messages are preserved; those accounts can still respond to existing greetings and family-wide greetings. It also enforces a 100-character maximum for new greetings and blessings. The relative interface no longer includes preset blessing text suggestions.
+
+Do not run the migration against a different or empty database: it expects the existing Aashirvaad tables and protected function definitions.
 
 Keep the `private` database schema out of the Data API's exposed schemas. The browser calls small functions in `public`; those functions call the protected routines in `private`.
 
-Students can choose **Namaste**, **Standing namaste**, **Touching feet**, **Yes**, **No**, or **Need permission** for each greeting. Relatives can choose **Blessing hand**, **Warm hug**, **Pat on the back**, **All the best**, **Meal check-in**, or **Permission granted** for each blessing. The chosen animation and text are saved together and visible on the other family members' views. The original **Namaste** and **Blessing hand** choices remain the defaults.
+Emoji/image choices are independent visual components: they are not limited to a greeting meaning or a blessing meaning. The picker reads `role-emojis/manifest.json` and shows all active assets for the signed-in role (student gender or relative relation), using the shared gallery for roles without a specific folder. Messages store only each asset's stable `id` in the existing gesture columns; text remains separate. To add an asset, add its image under `role-emojis/` and add a unique manifest entry with its role, relative path, and order. Set `active` to `false` to remove it from new pickers while keeping its image available to display in old messages. No SQL change is needed for asset additions or removals.
 
 Students can read all greetings in their family. A family member can read, accept, and bless greetings addressed to their selected relation. A greeting addressed to **All family members** gives each connected relative their own response, so each can accept it and send an individual blessing. Sending, accepting, and blessing use database functions that enforce these rules.
 
@@ -51,7 +56,7 @@ If you will also test with a local web server, add that exact local address to t
 
 ## 5. Publish the updated frontend
 
-First run the required migrations in the existing Supabase project's SQL Editor, including `supabase/migrations/20261215_add_student_gender.sql` and then `supabase/migrations/20261215_expand_family_relationships.sql`. Then commit and push the updated `index.html`, `styles.css`, `app.js`, both migrations, `supabase/config.toml`, `supabase/functions/delete-account/index.ts`, and this setup guide to the repository's `main` branch. GitHub Pages serves the frontend; the Edge Function must also be deployed separately in Supabase. Keep the existing `supabase-config.js` project settings unchanged.
+Run any missing database migrations first, ending with `supabase/migrations/20261216120000_remove_guardian_and_limit_text.sql`. Then publish `index.html`, `styles.css`, `app.js`, `role-emojis/manifest.json`, all image files referenced by the manifest, the migrations, `supabase/config.toml`, `supabase/functions/delete-account/index.ts`, and this setup guide to the repository's `main` branch. GitHub Pages serves the frontend; the Edge Function must also be deployed separately in Supabase. Keep the existing `supabase-config.js` project settings unchanged.
 
 ## 6. Deploy account deletion
 
@@ -69,7 +74,7 @@ Only after the function is deployed will **Settings → Delete my account** work
 2. Open the email sign-in link on that same device.
 3. Choose **I'm the student**, enter a name, and create the family invite.
 4. Copy the 32-character code and send it to one relative using a channel you already use.
-5. On that relative's device, sign in with their own email, choose **I'm a parent or guardian**, select their relation, enter their name and the invite code.
+5. On that relative's device, sign in with their own email, choose **I'm a family member**, select their relation, enter their name and the invite code.
 6. To connect another relative, the student creates a fresh code and repeats the join steps. Each code can be used once; creating a fresh code invalidates any older unused code.
 7. Send a greeting to a connected relation from the student device. Only family members who joined with that relation can see and answer it. Choosing **All family members** creates an individual response for each connected relative. The student sees each relative's acceptance and blessing together under that broadcast greeting.
 

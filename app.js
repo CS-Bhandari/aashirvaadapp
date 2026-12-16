@@ -2,11 +2,7 @@
 // Authentication identifies the person; database policies decide which
 // family's greetings that person can read or change.
 const config = window.AASHIRVAAD_CONFIG || {};
-const invitePhrases = [
-  "May every step bring you joy and success. We are always with you.",
-  "May God keep you safe and guide you, today and always.",
-  "Our blessings and love are always with you.",
-];
+const MAX_MESSAGE_CHARACTERS = 100;
 const gestureDetails = {
   namaste: {
     label: "Namaste",
@@ -498,7 +494,15 @@ function formatTime(timestamp) {
 function parentNames() {
   return familyMembers
     .filter(function (person) { return person.role === "parent"; })
-    .map(function (person) { return person.display_name + " (" + person.relationship + ")"; });
+    .map(function (person) { return person.display_name + " (" + displayRelationship(person.relationship) + ")"; });
+}
+
+function displayRelationship(relationship) {
+  return relationship === "Guardian" ? "Family member" : relationship;
+}
+
+function displayRecipient(recipient) {
+  return recipient === "Guardian" || recipient === "My guardian" ? "Family member" : recipient;
 }
 
 function studentName() {
@@ -518,7 +522,7 @@ function updateConnectionName() {
 
   if (member.role === "parent") {
     connectionTitle.textContent = "YOUR CONNECTION";
-    const relativeName = member.display_name + (member.relationship ? " (" + member.relationship + ")" : "");
+    const relativeName = member.display_name + (member.relationship ? " (" + displayRelationship(member.relationship) + ")" : "");
     familyName.textContent = studentName() + " and " + relativeName;
   } else {
     connectionTitle.textContent = "YOUR CONNECTIONS";
@@ -612,7 +616,7 @@ function renderStudentBroadcast(item) {
       return person.user_id === reply.recipient_user_id;
     });
     const relativeLabel = relative
-      ? relative.relationship + " " + relative.display_name
+      ? displayRelationship(relative.relationship) + " " + relative.display_name
       : "A family member";
     if (reply.status === "blessed") {
       return '<li><div class="broadcast-reply-line">' + renderEmojiMark(reply.blessing_gesture) +
@@ -643,7 +647,7 @@ function renderStudentGreeting(greeting) {
     : "";
   return '<article class="exchange-item student-active-item" data-greeting-ids="' + escapeHTML(greeting.id) + '">' +
     '<div class="exchange-meta">' +
-      '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">♡</span>Your greeting · to ' + escapeHTML(greeting.recipient) + "</span>" +
+      '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">♡</span>Your greeting · to ' + escapeHTML(displayRecipient(greeting.recipient)) + "</span>" +
       '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
     "</div>" +
     renderEmojiMoment(greeting.greeting_gesture) +
@@ -660,8 +664,8 @@ function renderStudentHistoryCard(greeting) {
         return person.role === "parent" && person.relationship === greeting.recipient;
       });
   const recipientLabel = greeting.recipient === "All family members" && recipient
-    ? "All family · " + recipient.relationship + " " + recipient.display_name
-    : greeting.recipient;
+    ? "All family · " + displayRelationship(recipient.relationship) + " " + recipient.display_name
+    : displayRecipient(greeting.recipient);
   return '<article class="exchange-item exchange-item--history is-blessed">' +
     '<div class="exchange-meta">' +
       '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">♡</span>Your greeting · to ' + escapeHTML(recipientLabel) + "</span>" +
@@ -692,18 +696,12 @@ function renderInboxCard(greeting) {
         '<div class="gesture-picker" data-gesture-picker="blessing" data-greeting-id="' + escapeHTML(greeting.id) + '">' +
           renderEmojiPicker("blessing", blessingAssetDrafts.get(greeting.id) || defaultEmojiId("blessing", member), greeting.id) +
         '</div>' +
-        '<p class="phrase-label">CHOOSE A SUGGESTION OR WRITE YOUR OWN</p>' +
-        '<div class="phrase-chips">' +
-          invitePhrases.map(function (phrase) {
-            const selected = draft === phrase ? "selected" : "";
-            return '<button class="phrase-chip ' + selected + '" type="button" data-phrase="' + escapeHTML(phrase) +
-              '" data-id="' + escapeHTML(greeting.id) + '">' + escapeHTML(phrase.split(".")[0]) + "…</button>";
-          }).join("") +
-        "</div>" +
-        '<label class="field-label" for="blessing-' + escapeHTML(greeting.id) + '">Your blessing</label>' +
-        '<textarea id="blessing-' + escapeHTML(greeting.id) + '" name="blessing" maxlength="240" required placeholder="Write a blessing from your heart…">' +
+        '<div class="field-heading"><label class="field-label" for="blessing-' + escapeHTML(greeting.id) + '">Your blessing</label>' +
+        '<span class="character-count blessing-character-count">' + draft.length + " / " + MAX_MESSAGE_CHARACTERS + "</span></div>" +
+        '<textarea id="blessing-' + escapeHTML(greeting.id) + '" name="blessing" maxlength="' + MAX_MESSAGE_CHARACTERS + '" required placeholder="Write a blessing from your heart…">' +
           escapeHTML(draft) +
         "</textarea>" +
+        '<p class="form-footnote">You can write up to ' + MAX_MESSAGE_CHARACTERS + ' characters.</p>' +
         '<button class="blessing-send" type="submit">Send your blessing</button>' +
       "</form>"
     : "";
@@ -717,7 +715,7 @@ function renderInboxCard(greeting) {
       '<div class="sender-block">' +
         '<span class="sender-avatar" aria-hidden="true">' + escapeHTML(sender.slice(0, 1)) + "</span>" +
         "<div><p class=\"sender-name\">" + escapeHTML(sender) + "</p>" +
-        '<p class="sender-note">Sent ' + formatTime(greeting.created_at) + " · To " + escapeHTML(greeting.recipient) + "</p></div>" +
+        '<p class="sender-note">Sent ' + formatTime(greeting.created_at) + " · To " + escapeHTML(displayRecipient(greeting.recipient)) + "</p></div>" +
       "</div>" +
       '<span class="status-pill ' + statusClass + '">' + statusText(greeting.status) + "</span>" +
     "</div>" +
@@ -884,7 +882,7 @@ function render() {
       '</section>' + renderHistorySection();
   }
   observeGestureMoments(inboxList);
-  greetingCount.textContent = greetingField.value.length + " / 240";
+  greetingCount.textContent = greetingField.value.length + " / " + MAX_MESSAGE_CHARACTERS;
 
   if (inviteCode && !inviteBanner.hidden) {
     inviteCodeDisplay.textContent = inviteCode;
@@ -1125,12 +1123,12 @@ function friendlyError(error) {
       lowerMessage.includes("choose a valid relation") ||
       lowerMessage.includes("choose a valid family recipient") ||
       lowerMessage.includes("choose mummy, papa, uncle")) {
-    return "The simplified family relations need one safe Supabase update. Run supabase/migrations/20261216_simplify_roles_and_emoji_ids.sql in the SQL Editor, then refresh. Existing greetings and blessings are preserved.";
+    return "The simplified family relations need one safe Supabase update. Run supabase/migrations/20261216120000_remove_guardian_and_limit_text.sql in the SQL Editor, then refresh. Existing greetings and blessings are preserved.";
   }
   if (lowerMessage.includes("valid greeting gesture") || lowerMessage.includes("valid blessing gesture") ||
       lowerMessage.includes("visual asset id") || lowerMessage.includes("send_greeting_with_gesture") ||
       lowerMessage.includes("send_blessing_with_gesture") || lowerMessage.includes("schema cache")) {
-    return "The flexible role-emoji IDs need a one-time Supabase update. Run supabase/migrations/20261216_simplify_roles_and_emoji_ids.sql in the SQL Editor, then refresh.";
+    return "The flexible role-emoji IDs need a one-time Supabase update. Run supabase/migrations/20261216120000_remove_guardian_and_limit_text.sql in the SQL Editor, then refresh.";
   }
   if (message.includes("invalid, expired, or already used")) {
     return "This invite code is invalid, expired, or has already been used. Ask your child for a new code.";
@@ -1295,7 +1293,7 @@ copyInviteButton.addEventListener("click", async function () {
     await navigator.clipboard.writeText(inviteCode);
     showToast("Invite code copied.");
   } catch {
-    window.prompt("Copy this invite code and send it to your parent or guardian:", inviteCode);
+    window.prompt("Copy this invite code and send it to a family member:", inviteCode);
   }
 });
 
@@ -1381,7 +1379,7 @@ document.querySelector("#greeting-form").addEventListener("click", function (eve
 });
 
 greetingField.addEventListener("input", function () {
-  greetingCount.textContent = greetingField.value.length + " / 240";
+  greetingCount.textContent = greetingField.value.length + " / " + MAX_MESSAGE_CHARACTERS;
 });
 
 document.querySelector("#greeting-form").addEventListener("submit", async function (event) {
@@ -1411,7 +1409,7 @@ document.querySelector("#greeting-form").addEventListener("submit", async functi
   }
 
   greetingField.value = "";
-  greetingCount.textContent = "0 / 240";
+  greetingCount.textContent = "0 / " + MAX_MESSAGE_CHARACTERS;
   await refreshWorkspaceData();
   showToast("Your greeting has been sent to " + recipient + ".");
 });
@@ -1450,17 +1448,6 @@ inboxList.addEventListener("click", async function (event) {
     return;
   }
 
-  const phraseButton = event.target.closest("[data-phrase]");
-  if (phraseButton) {
-    const greetingId = phraseButton.dataset.id;
-    const draft = phraseButton.dataset.phrase;
-    blessingDrafts.set(greetingId, draft);
-    const field = document.querySelector("#blessing-" + CSS.escape(greetingId));
-    if (field) field.value = draft;
-    phraseButton.closest(".phrase-chips").querySelectorAll(".phrase-chip").forEach(function (button) {
-      button.classList.toggle("selected", button === phraseButton);
-    });
-  }
 });
 
 exchangeList.addEventListener("click", function (event) {
@@ -1470,7 +1457,11 @@ exchangeList.addEventListener("click", function (event) {
 inboxList.addEventListener("input", function (event) {
   if (event.target.name !== "blessing") return;
   const card = event.target.closest("[data-card-id]");
-  if (card) blessingDrafts.set(card.dataset.cardId, event.target.value);
+  if (card) {
+    blessingDrafts.set(card.dataset.cardId, event.target.value);
+    const counter = card.querySelector(".blessing-character-count");
+    if (counter) counter.textContent = event.target.value.length + " / " + MAX_MESSAGE_CHARACTERS;
+  }
 });
 
 inboxList.addEventListener("submit", async function (event) {

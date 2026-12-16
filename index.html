@@ -72,7 +72,7 @@
             </form>
 
             <form id="join-family-form" class="setup-option">
-              <h2>I’m a parent or guardian</h2>
+              <h2>I’m a family member</h2>
               <p>Choose your relation and enter the invite code shared with you.</p>
               <label class="field-label" for="parent-relationship">Your relation to the student</label>
               <select id="parent-relationship" name="relationship" required>
@@ -83,7 +83,6 @@
                 <option value="Aunt">Aunt</option>
                 <option value="Elder Sister">Elder Sister</option>
                 <option value="Elder Brother">Elder Brother</option>
-                <option value="Guardian">Guardian</option>
               </select>
               <label class="field-label" for="parent-name">Your name</label>
               <input id="parent-name" name="displayName" type="text" maxlength="60" autocomplete="name" required placeholder="Your name" />
@@ -143,7 +142,6 @@
                     <option value="Aunt">Aunt</option>
                     <option value="Elder Sister">Elder Sister</option>
                     <option value="Elder Brother">Elder Brother</option>
-                    <option value="Guardian">Guardian</option>
                     <option value="All family members">All family members</option>
                   </select>
 
@@ -154,10 +152,10 @@
 
                   <div class="field-heading">
                     <label class="field-label" for="greeting">Your greeting</label>
-                    <span class="character-count" id="greeting-count">0 / 240</span>
+                    <span class="character-count" id="greeting-count">0 / 100</span>
                   </div>
-                  <textarea id="greeting" name="greeting" maxlength="240" required placeholder="Write a greeting from your heart…"></textarea>
-                  <p class="form-footnote">A short greeting is enough. You can write up to 240 characters.</p>
+                  <textarea id="greeting" name="greeting" maxlength="100" required placeholder="Write a greeting from your heart…"></textarea>
+                  <p class="form-footnote">A short greeting is enough. You can write up to 100 characters.</p>
                   <button class="primary-button" type="submit">Send my greeting</button>
                 </form>
               </section>
