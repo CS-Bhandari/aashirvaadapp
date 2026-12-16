@@ -576,6 +576,118 @@
       "alt": "Elder brother visual 10",
       "order": 10,
       "active": true
+    },
+    {
+      "id": "v2_student_boy_8d8096823abc",
+      "role": "student_boy",
+      "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.14 (1).jpeg",
+      "alt": "Student boy visual 01",
+      "order": 1,
+      "active": true
+    },
+    {
+      "id": "v2_student_boy_14159a712ed3",
+      "role": "student_boy",
+      "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.14 (2).jpeg",
+      "alt": "Student boy visual 02",
+      "order": 2,
+      "active": true
+    },
+    {
+      "id": "v2_student_boy_b91f401eb527",
+      "role": "student_boy",
+      "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.14.jpeg",
+      "alt": "Student boy visual 03",
+      "order": 3,
+      "active": true
+    },
+    {
+      "id": "v2_student_boy_2ba4ed278162",
+      "role": "student_boy",
+      "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.15.jpeg",
+      "alt": "Student boy visual 04",
+      "order": 4,
+      "active": true
+    },
+    {
+      "id": "v2_student_boy_4c0f31ada58a",
+      "role": "student_boy",
+      "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.16.jpeg",
+      "alt": "Student boy visual 05",
+      "order": 5,
+      "active": true
+    },
+    {
+      "id": "v2_student_boy_a75b156fa67e",
+      "role": "student_boy",
+      "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.17 (1).jpeg",
+      "alt": "Student boy visual 06",
+      "order": 6,
+      "active": true
+    },
+    {
+      "id": "v2_student_boy_486a3c1a6fea",
+      "role": "student_boy",
+      "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.17.jpeg",
+      "alt": "Student boy visual 07",
+      "order": 7,
+      "active": true
+    },
+    {
+      "id": "v2_student_girl_3e5a5cec7e2e",
+      "role": "student_girl",
+      "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.17 (2).jpeg",
+      "alt": "Student girl visual 01",
+      "order": 1,
+      "active": true
+    },
+    {
+      "id": "v2_student_girl_a8947c98a310",
+      "role": "student_girl",
+      "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.18 (1).jpeg",
+      "alt": "Student girl visual 02",
+      "order": 2,
+      "active": true
+    },
+    {
+      "id": "v2_student_girl_4a7710b1886a",
+      "role": "student_girl",
+      "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.18 (2).jpeg",
+      "alt": "Student girl visual 03",
+      "order": 3,
+      "active": true
+    },
+    {
+      "id": "v2_student_girl_d7125a55611b",
+      "role": "student_girl",
+      "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.18.jpeg",
+      "alt": "Student girl visual 04",
+      "order": 4,
+      "active": true
+    },
+    {
+      "id": "v2_student_girl_87faf9a6304c",
+      "role": "student_girl",
+      "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.19 (1).jpeg",
+      "alt": "Student girl visual 05",
+      "order": 5,
+      "active": true
+    },
+    {
+      "id": "v2_student_girl_6d931f201b55",
+      "role": "student_girl",
+      "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.19 (2).jpeg",
+      "alt": "Student girl visual 06",
+      "order": 6,
+      "active": true
+    },
+    {
+      "id": "v2_student_girl_d67f5789063c",
+      "role": "student_girl",
+      "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.19.jpeg",
+      "alt": "Student girl visual 07",
+      "order": 7,
+      "active": true
     }
   ]
 }

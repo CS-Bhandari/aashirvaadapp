@@ -4,7 +4,10 @@
 const config = window.AASHIRVAAD_CONFIG || {};
 const MAX_MESSAGE_CHARACTERS = 100;
 const roleEmojiBase = new URL("role-emojis/", document.currentScript.src).href;
+const CUSTOM_EMOJI_BUCKET = "family-custom-emojis";
+const CUSTOM_EMOJI_MAX_BYTES = 5 * 1024 * 1024;
 let emojiCatalog = [];
+let baseEmojiCatalog = [];
 let emojiCatalogPromise = null;
 
 const screens = {
@@ -23,6 +26,7 @@ const exchangeList = document.querySelector("#exchange-list");
 const greetingField = document.querySelector("#greeting");
 const greetingCount = document.querySelector("#greeting-count");
 const toast = document.querySelector("#toast");
+const customEmojiFileInput = document.querySelector("#custom-emoji-file");
 const inviteBanner = document.querySelector("#invite-banner");
 const inviteCodeDisplay = document.querySelector("#invite-code-display");
 const copyInviteButton = document.querySelector("#copy-invite-button");
@@ -47,6 +51,11 @@ const blessingDrafts = new Map();
 const blessingAssetDrafts = new Map();
 let selectedGreetingAssetId = "";
 let gestureObserver = null;
+let customEmojiFeatureAvailable = false;
+let customEmojiFeatureError = "";
+let customEmojiUploading = false;
+let customEmojiRefreshTimer = null;
+const customEmojiSignedUrlCache = new Map();
 let historyTotal = 0;
 let historyRows = [];
 let historyPage = 0;
@@ -126,18 +135,91 @@ async function loadEmojiCatalog() {
       .then(function (manifest) {
         if (!manifest || !Array.isArray(manifest.assets)) throw new Error("The emoji catalog format is invalid.");
         const seenIds = new Set();
-        emojiCatalog = manifest.assets.filter(function (asset) {
+        baseEmojiCatalog = manifest.assets.filter(function (asset) {
           if (!asset || typeof asset.id !== "string" || !/^[a-z0-9][a-z0-9_-]{1,63}$/i.test(asset.id) ||
               typeof asset.role !== "string" || typeof asset.path !== "string" || seenIds.has(asset.id)) return false;
           seenIds.add(asset.id);
           return true;
         });
+        emojiCatalog = baseEmojiCatalog.slice();
       })
       .catch(function () {
+        baseEmojiCatalog = [];
         emojiCatalog = [];
       });
   }
   await emojiCatalogPromise;
+}
+
+async function loadCustomEmojiAssets(forceRefresh) {
+  emojiCatalog = baseEmojiCatalog.slice();
+  customEmojiFeatureAvailable = false;
+  customEmojiFeatureError = "";
+  if (!supabaseClient || !member || !member.family_id) return;
+
+  const result = await supabaseClient
+    .from("custom_emoji_assets")
+    .select("id,family_id,owner_id,role,storage_path,mime_type,file_extension,alt,created_at")
+    .eq("family_id", member.family_id)
+    .order("created_at", { ascending: true });
+
+  if (result.error) {
+    customEmojiFeatureError = result.error.message || "The custom image service is not ready.";
+    return;
+  }
+
+  customEmojiFeatureAvailable = true;
+  const customAssets = await Promise.all((result.data || []).map(async function (row, index) {
+    const cached = customEmojiSignedUrlCache.get(row.id);
+    let url = cached && cached.path === row.storage_path && !forceRefresh && cached.expiresAt > Date.now()
+      ? cached.url
+      : "";
+
+    if (!url) {
+      const signed = await supabaseClient.storage
+        .from(CUSTOM_EMOJI_BUCKET)
+        .createSignedUrl(row.storage_path, 60 * 60);
+      if (signed.error || !signed.data || !signed.data.signedUrl) {
+        customEmojiFeatureAvailable = false;
+        customEmojiFeatureError = signed.error ? signed.error.message : "A custom image could not be opened.";
+        return null;
+      }
+      url = signed.data.signedUrl;
+      customEmojiSignedUrlCache.set(row.id, {
+        path: row.storage_path,
+        url: url,
+        expiresAt: Date.now() + 60 * 60 * 1000,
+      });
+    }
+
+    return {
+      id: row.id,
+      role: row.role,
+      alt: row.alt || "Student custom image",
+      order: 1000 + index,
+      active: true,
+      custom: true,
+      owner_id: row.owner_id,
+      family_id: row.family_id,
+      path: row.storage_path,
+      url: url,
+    };
+  }));
+
+  emojiCatalog = baseEmojiCatalog.concat(customAssets.filter(Boolean));
+}
+
+function scheduleCustomEmojiRefresh() {
+  if (customEmojiRefreshTimer) window.clearInterval(customEmojiRefreshTimer);
+  customEmojiRefreshTimer = window.setInterval(async function () {
+    if (!member) return;
+    await loadCustomEmojiAssets(true);
+    render();
+  }, 40 * 60 * 1000);
+}
+
+function emojiAssetUrl(asset) {
+  return asset.url || new URL(asset.path, roleEmojiBase).href;
 }
 
 function emojiRoleForMember(person) {
@@ -174,13 +256,148 @@ function defaultEmojiId(person) {
   return choices.length ? choices[0].id : "";
 }
 
+function customEmojiFileInfo(file) {
+  const types = {
+    "image/jpeg": "jpg",
+    "image/jpg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/gif": "gif",
+  };
+  const extensionTypes = {
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png",
+    webp: "image/webp",
+    gif: "image/gif",
+  };
+  const mimeType = String(file.type || "").toLowerCase();
+  if (types[mimeType]) return { mimeType: mimeType === "image/jpg" ? "image/jpeg" : mimeType, extension: types[mimeType] };
+
+  // Some mobile file pickers report an empty MIME type for otherwise valid image files.
+  const extension = String(file.name || "").split(".").pop().toLowerCase();
+  return extensionTypes[extension]
+    ? { mimeType: extensionTypes[extension], extension: extension === "jpeg" ? "jpg" : extension }
+    : null;
+}
+
+function createCustomEmojiId(role) {
+  const bytes = new Uint8Array(16);
+  window.crypto.getRandomValues(bytes);
+  const randomId = Array.from(bytes).map(function (byte) {
+    return byte.toString(16).padStart(2, "0");
+  }).join("");
+  return "v2_" + role + "_" + randomId;
+}
+
+async function uploadStudentCustomEmoji(file) {
+  if (!member || member.role !== "student") {
+    showToast("Only students can add custom greeting images right now.");
+    return;
+  }
+  if (!file || !file.size) {
+    showToast("Choose an image file that is not empty.");
+    return;
+  }
+  if (!customEmojiFeatureAvailable) {
+    showToast("Custom images need the Supabase update. Apply supabase/migrations/20261216140000_add_student_custom_emoji_uploads.sql first.");
+    return;
+  }
+  if (file.size > CUSTOM_EMOJI_MAX_BYTES) {
+    showToast("Choose an image up to 5 MB.");
+    return;
+  }
+  const fileInfo = customEmojiFileInfo(file);
+  if (!fileInfo) {
+    showToast("Choose a JPEG, PNG, WebP or GIF image.");
+    return;
+  }
+  if (!window.crypto || typeof window.crypto.getRandomValues !== "function") {
+    showToast("This browser cannot create a secure image ID. Please update the browser and try again.");
+    return;
+  }
+
+  const role = emojiRoleForMember(member);
+  const assetId = createCustomEmojiId(role);
+  const storagePath = member.family_id + "/" + member.user_id + "/" + assetId + "." + fileInfo.extension;
+  const storage = supabaseClient.storage.from(CUSTOM_EMOJI_BUCKET);
+  let uploaded = false;
+  let metadataSaved = false;
+  customEmojiUploading = true;
+  render();
+  showToast("Adding your image to the family emoji collection…");
+
+  try {
+    const upload = await storage.upload(storagePath, file, {
+      cacheControl: "3600",
+      contentType: fileInfo.mimeType,
+      upsert: false,
+    });
+    if (upload.error) throw upload.error;
+    uploaded = true;
+
+    const metadata = await supabaseClient.from("custom_emoji_assets").insert({
+      id: assetId,
+      family_id: member.family_id,
+      owner_id: member.user_id,
+      role: role,
+      storage_path: storagePath,
+      mime_type: fileInfo.mimeType,
+      file_extension: fileInfo.extension,
+      alt: "Student custom image",
+    });
+    if (metadata.error) throw metadata.error;
+    metadataSaved = true;
+
+    const signed = await storage.createSignedUrl(storagePath, 60 * 60);
+    if (signed.error || !signed.data || !signed.data.signedUrl) {
+      throw signed.error || new Error("The uploaded image could not be opened yet.");
+    }
+
+    const asset = {
+      id: assetId,
+      role: role,
+      alt: "Student custom image",
+      order: 1000000 + Date.now(),
+      active: true,
+      custom: true,
+      owner_id: member.user_id,
+      family_id: member.family_id,
+      path: storagePath,
+      url: signed.data.signedUrl,
+    };
+    customEmojiSignedUrlCache.set(assetId, {
+      path: storagePath,
+      url: asset.url,
+      expiresAt: Date.now() + 60 * 60 * 1000,
+    });
+    emojiCatalog.push(asset);
+    selectedGreetingAssetId = assetId;
+    showToast("Your custom image is ready to use as a greeting emoji.");
+  } catch (error) {
+    if (metadataSaved) {
+      await supabaseClient.from("custom_emoji_assets").delete().eq("id", assetId);
+    }
+    if (uploaded) {
+      await storage.remove([storagePath]);
+    }
+    const detail = error && error.message ? error.message : "Please try again.";
+    showToast(detail.toLowerCase().includes("bucket") || detail.toLowerCase().includes("custom_emoji_assets")
+      ? "Custom image storage is not ready. Apply the custom emoji Supabase migration, then try again."
+      : "Could not add that image. " + detail);
+  } finally {
+    customEmojiUploading = false;
+    render();
+  }
+}
+
 function renderEmojiMoment(assetId) {
   const asset = getEmojiAsset(assetId);
   if (!asset) return "";
-  const src = new URL(asset.path, roleEmojiBase).href;
+  const src = emojiAssetUrl(asset);
   const alt = asset.alt || "Family image";
   return '<div class="gesture-moment gesture-moment--catalog" role="img" aria-label="' + escapeHTML(alt) + '">' +
-    '<img class="gesture-art gesture-photo gesture-photo--catalog" src="' + src + '" alt="" loading="lazy" decoding="async" draggable="false">' +
+    '<img class="gesture-art gesture-photo gesture-photo--catalog" src="' + escapeHTML(src) + '" alt="" loading="lazy" decoding="async" draggable="false">' +
   "</div>";
 }
 
@@ -197,20 +414,23 @@ function renderEmojiPicker(kind, selectedAssetId, greetingId) {
         renderEmojiMoment(asset.id) +
       '</button>';
     }).join("") +
-    '<button class="gesture-option gesture-option--add" type="button" data-add-custom-emoji data-emoji-type="' + kind + '"' +
-      (greetingId ? ' data-greeting-id="' + escapeHTML(greetingId) + '"' : '') +
-      ' aria-label="Add custom emoji; uploads are not available yet">' +
-      '<span class="emoji-add-icon" aria-hidden="true">+</span><span class="gesture-option-label">Add custom emoji</span>' +
-    '</button>' +
+    (member && member.role === "student"
+      ? '<button class="gesture-option gesture-option--add" type="button" data-add-custom-emoji data-emoji-type="' + kind + '"' +
+          (greetingId ? ' data-greeting-id="' + escapeHTML(greetingId) + '"' : '') +
+          ' aria-label="Add a custom image as an emoji"' + (customEmojiUploading ? ' disabled' : '') + '>' +
+          '<span class="emoji-add-icon" aria-hidden="true">' + (customEmojiUploading ? '…' : '+') + '</span>' +
+          '<span class="gesture-option-label">' + (customEmojiUploading ? 'Uploading image…' : 'Add custom emoji') + '</span>' +
+        '</button>'
+      : "") +
   '</div>';
 }
 
 function renderEmojiMark(assetId) {
   const asset = getEmojiAsset(assetId);
   if (!asset) return "";
-  const src = new URL(asset.path, roleEmojiBase).href;
+  const src = emojiAssetUrl(asset);
   return '<span class="gesture-inline" role="img" aria-label="' + escapeHTML(asset.alt || "Family image") + '">' +
-    '<img class="gesture-art gesture-photo gesture-photo--catalog" src="' + src + '" alt="" loading="lazy" decoding="async" draggable="false"></span>';
+    '<img class="gesture-art gesture-photo gesture-photo--catalog" src="' + escapeHTML(src) + '" alt="" loading="lazy" decoding="async" draggable="false"></span>';
 }
 
 function unobserveGestureMoments(root) {
@@ -701,6 +921,7 @@ async function fetchWorkspaceData() {
   familyMembers = results[0].data || [];
   greetings = results[1].data || [];
   historyTotal = results[2].count || 0;
+  await loadCustomEmojiAssets(false);
   const lastPage = Math.max(0, Math.ceil(historyTotal / HISTORY_PAGE_SIZE) - 1);
   historyPage = Math.min(historyPage, lastPage);
   if (!historyTotal) historyOpen = false;
@@ -794,6 +1015,8 @@ async function routeForSession(activeSession) {
 
   if (nextUserId !== currentUserId) {
     stopRealtime();
+    if (customEmojiRefreshTimer) window.clearInterval(customEmojiRefreshTimer);
+    customEmojiRefreshTimer = null;
     if (studentBlessingRefreshTimer) window.clearTimeout(studentBlessingRefreshTimer);
     studentBlessingRefreshTimer = null;
     studentBlessingCelebrations.clear();
@@ -812,6 +1035,10 @@ async function routeForSession(activeSession) {
     blessingDrafts.clear();
     blessingAssetDrafts.clear();
     selectedGreetingAssetId = "";
+    customEmojiSignedUrlCache.clear();
+    customEmojiFeatureAvailable = false;
+    customEmojiFeatureError = "";
+    emojiCatalog = baseEmojiCatalog.slice();
   }
 
   session = activeSession;
@@ -821,6 +1048,8 @@ async function routeForSession(activeSession) {
   if (!session || !session.user) {
     arrivalCelebrations.clear();
     stopRealtime();
+    if (customEmojiRefreshTimer) window.clearInterval(customEmojiRefreshTimer);
+    customEmojiRefreshTimer = null;
     document.querySelector("#account-email").hidden = true;
     document.querySelector("#signout-button").hidden = true;
     accountSettingsButton.hidden = true;
@@ -870,6 +1099,7 @@ async function routeForSession(activeSession) {
     if (thisRoute !== routeVersion) return;
     showScreen("app");
     startRealtime();
+    scheduleCustomEmojiRefresh();
   } catch (error) {
     if (thisRoute !== routeVersion) return;
     showScreen("app");
@@ -1142,7 +1372,10 @@ document.querySelector("#signout-button").addEventListener("click", async functi
 document.querySelector("#greeting-form").addEventListener("click", function (event) {
   const addEmojiButton = event.target.closest("[data-add-custom-emoji]");
   if (addEmojiButton) {
-    showToast("Custom image uploads will be added later.");
+    if (customEmojiFileInput) {
+      customEmojiFileInput.value = "";
+      customEmojiFileInput.click();
+    }
     return;
   }
   const choice = event.target.closest("[data-emoji-id][data-emoji-type='greeting']");
@@ -1153,6 +1386,13 @@ document.querySelector("#greeting-form").addEventListener("click", function (eve
   picker.innerHTML = renderEmojiPicker("greeting", selectedGreetingAssetId);
   observeGestureMoments(picker);
   document.querySelector('#greeting-gesture-options [data-emoji-id="' + CSS.escape(selectedGreetingAssetId) + '"]').focus();
+});
+
+customEmojiFileInput.addEventListener("change", async function (event) {
+  const file = event.currentTarget.files && event.currentTarget.files[0];
+  if (!file) return;
+  await uploadStudentCustomEmoji(file);
+  event.currentTarget.value = "";
 });
 
 greetingField.addEventListener("input", function () {
@@ -1196,7 +1436,7 @@ inboxList.addEventListener("click", async function (event) {
 
   const addEmojiButton = event.target.closest("[data-add-custom-emoji]");
   if (addEmojiButton) {
-    showToast("Custom image uploads will be added later.");
+    showToast("Custom image uploads are currently available to students.");
     return;
   }
 

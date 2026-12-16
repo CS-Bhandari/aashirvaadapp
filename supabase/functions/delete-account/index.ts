@@ -80,7 +80,32 @@ Deno.serve(async (request: Request) => {
   const adminClient = createClient(projectUrl, adminKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
-  const { error: deleteError } = await adminClient.auth.admin.deleteUser(userData.user.id, false);
+
+  // Remove private Storage objects before Auth deletion cascades their metadata rows.
+  // A missing table means the custom-image migration has not been applied yet.
+  const userId = userData.user.id;
+  const { data: customEmojiRows, error: customEmojiQueryError } = await adminClient
+    .from("custom_emoji_assets")
+    .select("storage_path")
+    .eq("owner_id", userId);
+
+  if (customEmojiQueryError && !["42P01", "PGRST205"].includes(customEmojiQueryError.code || "")) {
+    return jsonResponse({ error: "Supabase could not find the account's custom images: " + customEmojiQueryError.message }, 500, origin);
+  }
+
+  if (!customEmojiQueryError && customEmojiRows && customEmojiRows.length) {
+    const paths = customEmojiRows.map((row) => row.storage_path);
+    for (let start = 0; start < paths.length; start += 100) {
+      const { error: storageDeleteError } = await adminClient.storage
+        .from("family-custom-emojis")
+        .remove(paths.slice(start, start + 100));
+      if (storageDeleteError) {
+        return jsonResponse({ error: "Supabase could not remove the account's custom images: " + storageDeleteError.message }, 500, origin);
+      }
+    }
+  }
+
+  const { error: deleteError } = await adminClient.auth.admin.deleteUser(userId, false);
   if (deleteError) {
     return jsonResponse({ error: "Supabase could not delete the account: " + deleteError.message }, 500, origin);
   }
