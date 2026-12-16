@@ -54,6 +54,7 @@ let gestureObserver = null;
 let customEmojiFeatureAvailable = false;
 let customEmojiFeatureError = "";
 let customEmojiUploading = false;
+let customEmojiUploadTarget = null;
 let customEmojiRefreshTimer = null;
 const customEmojiSignedUrlCache = new Map();
 let historyTotal = 0;
@@ -195,7 +196,7 @@ async function loadCustomEmojiAssets(forceRefresh) {
     return {
       id: row.id,
       role: row.role,
-      alt: row.alt || "Student custom image",
+      alt: row.alt || "Custom " + String(row.role || "family").replaceAll("_", " ") + " image",
       order: 1000 + index,
       active: true,
       custom: true,
@@ -287,12 +288,12 @@ function createCustomEmojiId(role) {
   const randomId = Array.from(bytes).map(function (byte) {
     return byte.toString(16).padStart(2, "0");
   }).join("");
-  return "v2_" + role + "_" + randomId;
+  return "v2_custom_" + role + "_" + randomId;
 }
 
-async function uploadStudentCustomEmoji(file) {
-  if (!member || member.role !== "student") {
-    showToast("Only students can add custom greeting images right now.");
+async function uploadCustomEmoji(file, target) {
+  if (!member || !target || !["greeting", "blessing"].includes(target.kind)) {
+    showToast("Choose where to use this custom image, then try again.");
     return;
   }
   if (!file || !file.size) {
@@ -300,7 +301,7 @@ async function uploadStudentCustomEmoji(file) {
     return;
   }
   if (!customEmojiFeatureAvailable) {
-    showToast("Custom images need the Supabase update. Apply supabase/migrations/20261216140000_add_student_custom_emoji_uploads.sql first.");
+    showToast("Custom images need the Supabase updates. Apply migration 6, then migration 7 from SUPABASE_SETUP.md.");
     return;
   }
   if (file.size > CUSTOM_EMOJI_MAX_BYTES) {
@@ -318,6 +319,10 @@ async function uploadStudentCustomEmoji(file) {
   }
 
   const role = emojiRoleForMember(member);
+  if (role === "unknown") {
+    showToast("Custom images are not available for this account’s role yet.");
+    return;
+  }
   const assetId = createCustomEmojiId(role);
   const storagePath = member.family_id + "/" + member.user_id + "/" + assetId + "." + fileInfo.extension;
   const storage = supabaseClient.storage.from(CUSTOM_EMOJI_BUCKET);
@@ -344,7 +349,7 @@ async function uploadStudentCustomEmoji(file) {
       storage_path: storagePath,
       mime_type: fileInfo.mimeType,
       file_extension: fileInfo.extension,
-      alt: "Student custom image",
+      alt: "Custom " + role.replaceAll("_", " ") + " image",
     });
     if (metadata.error) throw metadata.error;
     metadataSaved = true;
@@ -357,7 +362,7 @@ async function uploadStudentCustomEmoji(file) {
     const asset = {
       id: assetId,
       role: role,
-      alt: "Student custom image",
+      alt: "Custom " + role.replaceAll("_", " ") + " image",
       order: 1000000 + Date.now(),
       active: true,
       custom: true,
@@ -372,8 +377,13 @@ async function uploadStudentCustomEmoji(file) {
       expiresAt: Date.now() + 60 * 60 * 1000,
     });
     emojiCatalog.push(asset);
-    selectedGreetingAssetId = assetId;
-    showToast("Your custom image is ready to use as a greeting emoji.");
+    if (target.kind === "greeting") {
+      selectedGreetingAssetId = assetId;
+      showToast("Your custom image is ready to use with your greeting.");
+    } else {
+      blessingAssetDrafts.set(target.greetingId, assetId);
+      showToast("Your custom image is ready to use with your blessing.");
+    }
   } catch (error) {
     if (metadataSaved) {
       await supabaseClient.from("custom_emoji_assets").delete().eq("id", assetId);
@@ -382,8 +392,8 @@ async function uploadStudentCustomEmoji(file) {
       await storage.remove([storagePath]);
     }
     const detail = error && error.message ? error.message : "Please try again.";
-    showToast(detail.toLowerCase().includes("bucket") || detail.toLowerCase().includes("custom_emoji_assets")
-      ? "Custom image storage is not ready. Apply the custom emoji Supabase migration, then try again."
+    showToast(detail.toLowerCase().includes("bucket") || detail.toLowerCase().includes("custom_emoji_assets") || detail.toLowerCase().includes("row-level security") || detail.toLowerCase().includes("constraint")
+      ? "Custom image access is not ready. Apply migrations 6 and 7 from SUPABASE_SETUP.md, then try again."
       : "Could not add that image. " + detail);
   } finally {
     customEmojiUploading = false;
@@ -401,10 +411,16 @@ function renderEmojiMoment(assetId) {
   "</div>";
 }
 
+function renderOptionalText(text, className) {
+  return text
+    ? '<p class="' + className + '">' + escapeHTML(text) + '</p>'
+    : "";
+}
+
 function renderEmojiPicker(kind, selectedAssetId, greetingId) {
   const choices = getEmojiChoices(member);
   return '<div class="gesture-options" role="group" aria-label="Choose an image or emoji to accompany your ' + kind + '">' +
-    (choices.length ? "" : '<p class="emoji-empty-state">No images are available for this role yet. You can still send your message with text.</p>') +
+    (choices.length ? "" : '<p class="emoji-empty-state">No images are available for this role yet. You can still send text or add a custom image.</p>') +
     choices.map(function (asset) {
       const selected = asset.id === selectedAssetId;
       return '<button class="gesture-option' + (selected ? ' is-selected' : '') + '" type="button"' +
@@ -414,7 +430,7 @@ function renderEmojiPicker(kind, selectedAssetId, greetingId) {
         renderEmojiMoment(asset.id) +
       '</button>';
     }).join("") +
-    (member && member.role === "student"
+    (member && (member.role === "student" || (member.role === "parent" && emojiRoleForMember(member) !== "unknown"))
       ? '<button class="gesture-option gesture-option--add" type="button" data-add-custom-emoji data-emoji-type="' + kind + '"' +
           (greetingId ? ' data-greeting-id="' + escapeHTML(greetingId) + '"' : '') +
           ' aria-label="Add a custom image as an emoji"' + (customEmojiUploading ? ' disabled' : '') + '>' +
@@ -609,7 +625,7 @@ function renderStudentBroadcast(item) {
       : "A family member";
     if (reply.status === "blessed") {
       return '<li><div class="broadcast-reply-line">' + renderEmojiMark(reply.blessing_gesture) +
-        '<span><strong>' + escapeHTML(relativeLabel) + ' has blessed you:</strong> ' + escapeHTML(reply.blessing) + "</span></div></li>";
+        '<span><strong>' + escapeHTML(relativeLabel) + ' has blessed you:</strong>' + (reply.blessing ? " " + escapeHTML(reply.blessing) : "") + "</span></div></li>";
     }
     return reply.status === "accepted"
       ? "<li><strong>" + escapeHTML(relativeLabel) + "</strong> accepted your greeting; a blessing is on the way.</li>"
@@ -622,7 +638,7 @@ function renderStudentBroadcast(item) {
       '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
     "</div>" +
     renderEmojiMoment(greeting.greeting_gesture) +
-    '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
+    renderOptionalText(greeting.greeting, "exchange-message") +
     '<p class="broadcast-replies-heading"><strong>Replies so far</strong></p>' +
     '<ul class="broadcast-replies">' + replies + "</ul>" +
   "</article>";
@@ -632,7 +648,7 @@ function renderStudentGreeting(greeting) {
   const isBlessed = greeting.status === "blessed";
   const blessing = isBlessed
     ? '<div class="blessing-response">' + renderEmojiMoment(greeting.blessing_gesture) +
-      '<div class="blessing-preview">' + escapeHTML(greeting.blessing) + "</div></div>"
+      (greeting.blessing ? '<div class="blessing-preview">' + escapeHTML(greeting.blessing) + "</div>" : "") + "</div>"
     : "";
   return '<article class="exchange-item student-active-item" data-greeting-ids="' + escapeHTML(greeting.id) + '">' +
     '<div class="exchange-meta">' +
@@ -640,7 +656,7 @@ function renderStudentGreeting(greeting) {
       '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
     "</div>" +
     renderEmojiMoment(greeting.greeting_gesture) +
-    '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
+    renderOptionalText(greeting.greeting, "exchange-message") +
     '<span class="exchange-status ' + (isBlessed ? "blessed" : "") + '">' + statusText(greeting.status) + "</span>" +
     blessing +
   "</article>";
@@ -661,10 +677,10 @@ function renderStudentHistoryCard(greeting) {
       '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
     "</div>" +
     renderEmojiMoment(greeting.greeting_gesture) +
-    '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
+    renderOptionalText(greeting.greeting, "exchange-message") +
     '<span class="exchange-status blessed">Blessing received</span>' +
     '<div class="blessing-response">' + renderEmojiMoment(greeting.blessing_gesture) +
-      '<div class="blessing-preview">' + escapeHTML(greeting.blessing) + "</div></div>" +
+      (greeting.blessing ? '<div class="blessing-preview">' + escapeHTML(greeting.blessing) + "</div>" : "") + "</div>" +
   "</article>";
 }
 
@@ -675,7 +691,7 @@ function renderInboxCard(greeting) {
     ? '<button class="accept-button" type="button" data-action="accept" data-id="' + escapeHTML(greeting.id) + '">Accept this greeting</button>'
     : "";
   const acceptedMessage = greeting.status === "accepted"
-    ? '<div class="accepted-message"><strong>Greeting received with love.</strong>Now send a few words of blessing to let your child know you are with them.</div>'
+    ? '<div class="accepted-message"><strong>Greeting received with love.</strong>Choose an image, write a few words, or do both to bless your child.</div>'
     : "";
   const draft = blessingDrafts.get(greeting.id) || "";
   const blessingForm = greeting.status === "accepted"
@@ -687,16 +703,16 @@ function renderInboxCard(greeting) {
         '</div>' +
         '<div class="field-heading"><label class="field-label" for="blessing-' + escapeHTML(greeting.id) + '">Your blessing</label>' +
         '<span class="character-count blessing-character-count">' + draft.length + " / " + MAX_MESSAGE_CHARACTERS + "</span></div>" +
-        '<textarea id="blessing-' + escapeHTML(greeting.id) + '" name="blessing" maxlength="' + MAX_MESSAGE_CHARACTERS + '" required placeholder="Write a blessing from your heart…">' +
+        '<textarea id="blessing-' + escapeHTML(greeting.id) + '" name="blessing" maxlength="' + MAX_MESSAGE_CHARACTERS + '" placeholder="Write a blessing from your heart… (optional)">' +
           escapeHTML(draft) +
         "</textarea>" +
-        '<p class="form-footnote">You can write up to ' + MAX_MESSAGE_CHARACTERS + ' characters.</p>' +
+        '<p class="form-footnote">Text is optional when you choose an image. You can write up to ' + MAX_MESSAGE_CHARACTERS + ' characters.</p>' +
         '<button class="blessing-send" type="submit">Send your blessing</button>' +
       "</form>"
     : "";
   const sentBlessing = greeting.status === "blessed"
-    ? '<div class="blessing-response">' + renderEmojiMoment(greeting.blessing_gesture) +
-      '<div class="blessing-sent">' + escapeHTML(greeting.blessing) + "</div></div>"
+      ? '<div class="blessing-response">' + renderEmojiMoment(greeting.blessing_gesture) +
+      (greeting.blessing ? '<div class="blessing-sent">' + escapeHTML(greeting.blessing) + "</div>" : "") + "</div>"
     : "";
 
   return '<article class="inbox-card" data-card-id="' + escapeHTML(greeting.id) + '">' +
@@ -709,7 +725,7 @@ function renderInboxCard(greeting) {
       '<span class="status-pill ' + statusClass + '">' + statusText(greeting.status) + "</span>" +
     "</div>" +
     renderEmojiMoment(greeting.greeting_gesture) +
-    '<p class="inbox-greeting">' + escapeHTML(greeting.greeting) + "</p>" +
+    renderOptionalText(greeting.greeting, "inbox-greeting") +
     acceptAction + acceptedMessage + blessingForm + sentBlessing +
   "</article>";
 }
@@ -1373,6 +1389,10 @@ document.querySelector("#greeting-form").addEventListener("click", function (eve
   const addEmojiButton = event.target.closest("[data-add-custom-emoji]");
   if (addEmojiButton) {
     if (customEmojiFileInput) {
+      customEmojiUploadTarget = {
+        kind: addEmojiButton.dataset.emojiType || "greeting",
+        greetingId: addEmojiButton.dataset.greetingId || "",
+      };
       customEmojiFileInput.value = "";
       customEmojiFileInput.click();
     }
@@ -1390,8 +1410,10 @@ document.querySelector("#greeting-form").addEventListener("click", function (eve
 
 customEmojiFileInput.addEventListener("change", async function (event) {
   const file = event.currentTarget.files && event.currentTarget.files[0];
+  const target = customEmojiUploadTarget;
+  customEmojiUploadTarget = null;
   if (!file) return;
-  await uploadStudentCustomEmoji(file);
+  await uploadCustomEmoji(file, target);
   event.currentTarget.value = "";
 });
 
@@ -1405,9 +1427,9 @@ document.querySelector("#greeting-form").addEventListener("submit", async functi
 
   const greeting = greetingField.value.trim();
   const recipient = document.querySelector("#recipient").value;
-  if (!greeting) {
-    showToast("Write a few words before sending your greeting.");
-    greetingField.focus();
+  if (!greeting && !selectedGreetingAssetId) {
+    showToast("Add a greeting message or choose an image.");
+    if (!greeting) greetingField.focus();
     return;
   }
 
@@ -1436,7 +1458,12 @@ inboxList.addEventListener("click", async function (event) {
 
   const addEmojiButton = event.target.closest("[data-add-custom-emoji]");
   if (addEmojiButton) {
-    showToast("Custom image uploads are currently available to students.");
+    customEmojiUploadTarget = {
+      kind: addEmojiButton.dataset.emojiType || "blessing",
+      greetingId: addEmojiButton.dataset.greetingId || "",
+    };
+    customEmojiFileInput.value = "";
+    customEmojiFileInput.click();
     return;
   }
 
@@ -1493,9 +1520,10 @@ inboxList.addEventListener("submit", async function (event) {
   event.preventDefault();
 
   const blessing = form.elements.blessing.value.trim();
-  if (!blessing) {
-    showToast("Add a few words before sending your blessing.");
-    form.elements.blessing.focus();
+  const blessingGesture = blessingAssetDrafts.get(form.dataset.blessingForm) || defaultEmojiId(member) || "";
+  if (!blessing && !blessingGesture) {
+    showToast("Add a blessing message or choose an image.");
+    if (!blessing) form.elements.blessing.focus();
     return;
   }
 
@@ -1504,7 +1532,7 @@ inboxList.addEventListener("submit", async function (event) {
   const result = await supabaseClient.rpc("send_blessing_with_gesture", {
     p_greeting_id: form.dataset.blessingForm,
     p_blessing: blessing,
-    p_blessing_gesture: blessingAssetDrafts.get(form.dataset.blessingForm) || defaultEmojiId(member) || null,
+    p_blessing_gesture: blessingGesture || null,
   });
   if (result.error) {
     showToast(friendlyError(result.error));
