@@ -208,38 +208,8 @@ const gestureDetails = {
 };
 
 const roleEmojiBase = new URL("role-emojis/", document.currentScript.src).href;
-const roleEmojiFiles = {
-  mummy: {
-    blessing_hand: "mummy/blessing.jpg", pat_back: "mummy/are-wah.jpg",
-    all_the_best: "mummy/proud.jpg", meal_checkin: "mummy/meal-check.jpg", permission_granted: "mummy/permission.jpg",
-  },
-  aunty: {
-    blessing_hand: "aunty/blessing.jpg", pat_back: "aunty/care.jpg",
-    all_the_best: "aunty/good-job.jpg", meal_checkin: "aunty/meal-check.jpg",
-  },
-  papa: {
-    blessing_hand: "Papa/blessing.jpg", pat_back: "Papa/keep-it-up.jpg",
-    all_the_best: "Papa/proud.jpg", permission_granted: "Papa/permission.jpg",
-  },
-  uncle: {
-    blessing_hand: "uncle/blessing.jpg", pat_back: "uncle/proud.jpg",
-    all_the_best: "uncle/encourage.jpg", permission_granted: "uncle/permission.jpg",
-  },
-  student_boy: {
-    namaste: "student boy/WhatsApp Image 2026-12-15 at 20.33.14 (2).jpeg",
-    standing_namaste: "student boy/WhatsApp Image 2026-12-15 at 20.33.14 (2).jpeg",
-    pranam: "student boy/WhatsApp Image 2026-12-15 at 20.33.14 (2).jpeg",
-    yes: "student boy/WhatsApp Image 2026-12-15 at 20.33.16.jpeg",
-    need_permission: "student boy/WhatsApp Image 2026-12-15 at 20.33.15.jpeg",
-  },
-  student_girl: {
-    namaste: "student girl/WhatsApp Image 2026-12-15 at 20.33.18.jpeg",
-    standing_namaste: "student girl/WhatsApp Image 2026-12-15 at 20.33.18.jpeg",
-    pranam: "student girl/WhatsApp Image 2026-12-15 at 20.33.18.jpeg",
-    yes: "student girl/WhatsApp Image 2026-12-15 at 20.33.19.jpeg",
-    need_permission: "student girl/WhatsApp Image 2026-12-15 at 20.33.18 (2).jpeg",
-  },
-};
+let emojiCatalog = [];
+let emojiCatalogPromise = null;
 
 const screens = {
   config: document.querySelector("#config-view"),
@@ -247,7 +217,6 @@ const screens = {
   auth: document.querySelector("#auth-view"),
   setup: document.querySelector("#setup-view"),
   studentGender: document.querySelector("#student-gender-view"),
-  legacyRelationship: document.querySelector("#legacy-relationship-view"),
   app: document.querySelector("#app-view"),
 };
 
@@ -279,8 +248,8 @@ let toastTimer;
 let routeVersion = 0;
 const arrivalCelebrations = new Set();
 const blessingDrafts = new Map();
-const blessingGestureDrafts = new Map();
-let selectedGreetingGesture = "namaste";
+const blessingAssetDrafts = new Map();
+let selectedGreetingAssetId = "";
 let gestureObserver = null;
 let historyTotal = 0;
 let historyRows = [];
@@ -351,61 +320,121 @@ function escapeHTML(value) {
   });
 }
 
-function normalizeEmojiRole(relationship) {
-  const role = String(relationship || "").toLowerCase();
-  if (role.includes("mummy") || role === "mother" || role === "maa") return "mummy";
-  if (role === "aunt") return "aunty";
-  if (role === "papa" || role === "father") return "papa";
-  if (role === "uncle") return "uncle";
-  return "";
+async function loadEmojiCatalog() {
+  if (!emojiCatalogPromise) {
+    emojiCatalogPromise = fetch(new URL("manifest.json", roleEmojiBase), { cache: "no-cache" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("The emoji catalog could not be loaded.");
+        return response.json();
+      })
+      .then(function (manifest) {
+        if (!manifest || !Array.isArray(manifest.assets)) throw new Error("The emoji catalog format is invalid.");
+        const seenIds = new Set();
+        emojiCatalog = manifest.assets.filter(function (asset) {
+          if (!asset || typeof asset.id !== "string" || !/^[a-z0-9][a-z0-9_-]{1,63}$/i.test(asset.id) ||
+              typeof asset.role !== "string" || typeof asset.path !== "string" || seenIds.has(asset.id)) return false;
+          seenIds.add(asset.id);
+          return true;
+        });
+      })
+      .catch(function () {
+        emojiCatalog = [];
+      });
+  }
+  await emojiCatalogPromise;
 }
 
-function prepareLegacyRelationshipChoice(relationship) {
-  const options = relationship === "Uncle"
-    ? ["Paternal Uncle", "Maternal Uncle"]
-    : ["Paternal Aunt", "Maternal Aunt"];
-  const select = document.querySelector("#legacy-relationship-choice");
-  select.innerHTML = '<option value="" selected disabled>Choose your relation</option>' +
-    options.map(function (option) {
-      return '<option value="' + escapeHTML(option) + '">' + escapeHTML(option) + '</option>';
-    }).join("");
-  document.querySelector("#legacy-relationship-description").textContent =
-    "Your account is still listed as “" + relationship + "”. Choose the correct side of the family to continue. Your existing greetings and blessings will remain in your history.";
+function emojiRoleForMember(person) {
+  if (!person) return "shared";
+  if (person.role === "student") {
+    const gender = String(person.gender || "").toLowerCase();
+    return gender === "male" ? "student_boy" : gender === "female" ? "student_girl" : "shared";
+  }
+
+  const relationship = String(person.relationship || "").trim().toLowerCase();
+  if (relationship.includes("mummy") || relationship === "mother" || relationship === "maa") return "mummy";
+  if (relationship.includes("papa") || relationship === "father") return "papa";
+  if (relationship.includes("uncle")) return "uncle";
+  if (relationship.includes("aunt")) return "aunt";
+  if (relationship.includes("elder sister")) return "elder_sister";
+  if (relationship.includes("elder brother")) return "elder_brother";
+  if (relationship === "guardian") return "guardian";
+  return "shared";
 }
 
-function normalizeStudentEmojiRole(gender) {
-  const value = String(gender || "").trim().toLowerCase();
-  if (value === "male") return "student_boy";
-  if (value === "female") return "student_girl";
-  return "";
+function getEmojiAsset(assetId) {
+  return emojiCatalog.find(function (asset) { return asset.id === assetId; }) || null;
 }
 
-function roleEmojiUrl(gestureKey, relationship, studentGender) {
-  const role = normalizeEmojiRole(relationship);
-  const relativeFile = role && roleEmojiFiles[role] && roleEmojiFiles[role][gestureKey];
-  const studentRole = normalizeStudentEmojiRole(studentGender);
-  const studentFile = studentRole && roleEmojiFiles[studentRole] && roleEmojiFiles[studentRole][gestureKey];
-  const file = relativeFile || studentFile;
-  return file ? new URL(file, roleEmojiBase).href : "";
+function getEmojiChoices(person, kind) {
+  const role = emojiRoleForMember(person);
+  const roleAssets = emojiCatalog
+    .filter(function (asset) { return asset.role === role && asset.active !== false; })
+    .sort(function (left, right) { return (left.order || 0) - (right.order || 0); });
+  if (roleAssets.length) return roleAssets;
+
+  const sharedAssets = emojiCatalog
+    .filter(function (asset) { return asset.role === "shared" && asset.active !== false; })
+    .sort(function (left, right) { return (left.order || 0) - (right.order || 0); });
+  if (sharedAssets.length) return sharedAssets;
+
+  const fallbackKeys = kind === "greeting"
+    ? ["namaste", "standing_namaste", "pranam", "yes", "no", "need_permission"]
+    : ["blessing_hand", "hug", "pat_back", "all_the_best", "meal_checkin", "permission_granted"];
+  return fallbackKeys.map(function (id) { return { id: id, legacy: true }; });
 }
 
-function renderGestureMoment(gestureKey, showCaption, relationship, studentGender) {
-  if (!Object.prototype.hasOwnProperty.call(gestureDetails, gestureKey)) return "";
-  const gesture = gestureDetails[gestureKey];
-  const customImage = roleEmojiUrl(gestureKey, relationship, studentGender);
-  const artwork = customImage
-    ? '<img class="gesture-art gesture-photo gesture-photo--role" src="' + customImage + '" alt="" loading="lazy" decoding="async" draggable="false">'
-    : gesture.svg;
+function defaultEmojiId(kind, person) {
+  const choices = getEmojiChoices(person, kind);
+  return choices.length ? choices[0].id : "";
+}
+
+function renderLegacyEmojiMoment(assetId, showCaption) {
+  const legacy = gestureDetails[assetId];
+  if (!legacy) return "";
   const caption = showCaption === false
     ? ""
-    : '<span class="gesture-caption">' + escapeHTML(gesture.label) + "</span>";
-  return '<div class="gesture-moment gesture-moment--' + gestureKey + '" role="img" aria-label="' + escapeHTML(gesture.description) + '">' +
-    artwork + caption + "</div>";
+    : '<span class="gesture-caption">' + escapeHTML(legacy.label) + "</span>";
+  return '<div class="gesture-moment gesture-moment--' + assetId + '" role="img" aria-label="' + escapeHTML(legacy.description) + '">' +
+    legacy.svg + caption + "</div>";
 }
 
-function renderStudentGestureMoment(gestureKey, showCaption) {
-  const gender = member && member.role === "student" ? member.gender : "";
-  return renderGestureMoment(gestureKey, showCaption, "", gender);
+function renderEmojiMoment(assetId, showCaption) {
+  const asset = getEmojiAsset(assetId);
+  if (!asset) return renderLegacyEmojiMoment(assetId, showCaption);
+  const src = new URL(asset.path, roleEmojiBase).href;
+  const alt = asset.alt || "Family greeting illustration";
+  return '<div class="gesture-moment gesture-moment--catalog" role="img" aria-label="' + escapeHTML(alt) + '">' +
+    '<img class="gesture-art gesture-photo gesture-photo--catalog" src="' + src + '" alt="" loading="lazy" decoding="async" draggable="false">' +
+  "</div>";
+}
+
+function renderEmojiPicker(kind, selectedAssetId, greetingId) {
+  const choices = getEmojiChoices(member, kind);
+  return '<div class="gesture-options" role="group" aria-label="Choose an image or emoji to accompany your ' + kind + '">' +
+    choices.map(function (asset, index) {
+      const selected = asset.id === selectedAssetId;
+      return '<button class="gesture-option' + (selected ? ' is-selected' : '') + '" type="button"' +
+        ' data-emoji-id="' + escapeHTML(asset.id) + '" data-emoji-type="' + kind + '"' +
+        (greetingId ? ' data-greeting-id="' + escapeHTML(greetingId) + '"' : '') +
+        ' aria-label="Choose visual ' + (index + 1) + '" aria-pressed="' + selected + '">' +
+        renderEmojiMoment(asset.id, false) +
+      '</button>';
+    }).join("") +
+  '</div>';
+}
+
+function renderEmojiMark(assetId) {
+  const asset = getEmojiAsset(assetId);
+  if (!asset) {
+    const legacy = gestureDetails[assetId];
+    return legacy
+      ? '<span class="gesture-inline" role="img" aria-label="' + escapeHTML(legacy.description) + '">' + legacy.svg + "</span>"
+      : "";
+  }
+  const src = new URL(asset.path, roleEmojiBase).href;
+  return '<span class="gesture-inline" role="img" aria-label="' + escapeHTML(asset.alt || "Family greeting illustration") + '">' +
+    '<img class="gesture-art gesture-photo gesture-photo--catalog" src="' + src + '" alt="" loading="lazy" decoding="async" draggable="false"></span>';
 }
 
 function unobserveGestureMoments(root) {
@@ -451,35 +480,6 @@ document.addEventListener("error", function (event) {
   template.innerHTML = fallbackSvg;
   image.replaceWith(template.content.firstElementChild);
 }, true);
-
-function renderGesturePicker(kind, selectedKey, greetingId) {
-  const keys = kind === "greeting"
-    ? ["namaste", "standing_namaste", "pranam", "yes", "no", "need_permission"]
-    : ["blessing_hand", "hug", "pat_back", "all_the_best", "meal_checkin", "permission_granted"];
-  return '<div class="gesture-options" role="group" aria-label="Choose a ' + kind + ' gesture">' +
-    keys.map(function (key) {
-      const gesture = gestureDetails[key];
-      const selected = key === selectedKey;
-      return '<button class="gesture-option' + (selected ? ' is-selected' : '') + '" type="button"' +
-        ' data-gesture-choice="' + key + '" data-gesture-type="' + kind + '"' +
-        (greetingId ? ' data-greeting-id="' + escapeHTML(greetingId) + '"' : '') +
-        ' aria-pressed="' + selected + '">' +
-        (kind === "blessing"
-          ? renderGestureMoment(key, false, member.relationship)
-          : renderStudentGestureMoment(key, false)) +
-        '<span class="gesture-option-label">' + escapeHTML(gesture.label) + '</span>' +
-      '</button>';
-    }).join("") +
-  '</div>';
-}
-
-function renderGestureMark(gestureKey, relationship) {
-  if (!Object.prototype.hasOwnProperty.call(gestureDetails, gestureKey)) return "";
-  const gesture = gestureDetails[gestureKey];
-  const customImage = roleEmojiUrl(gestureKey, relationship);
-  return '<span class="gesture-inline" role="img" aria-label="' + escapeHTML(gesture.description) + '">' +
-    (customImage ? '<img class="gesture-art gesture-photo gesture-photo--role" src="' + customImage + '" alt="" loading="lazy" decoding="async">' : gesture.svg) + "</span>";
-}
 
 function formatTime(timestamp) {
   const date = new Date(timestamp);
@@ -615,7 +615,7 @@ function renderStudentBroadcast(item) {
       ? relative.relationship + " " + relative.display_name
       : "A family member";
     if (reply.status === "blessed") {
-      return '<li><div class="broadcast-reply-line">' + renderGestureMark(reply.blessing_gesture, relative && relative.relationship) +
+      return '<li><div class="broadcast-reply-line">' + renderEmojiMark(reply.blessing_gesture) +
         '<span><strong>' + escapeHTML(relativeLabel) + ' has blessed you:</strong> ' + escapeHTML(reply.blessing) + "</span></div></li>";
     }
     return reply.status === "accepted"
@@ -628,7 +628,7 @@ function renderStudentBroadcast(item) {
       '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">♡</span>Your greeting · to All family members</span>' +
       '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
     "</div>" +
-    renderStudentGestureMoment(greeting.greeting_gesture) +
+    renderEmojiMoment(greeting.greeting_gesture) +
     '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
     '<p class="broadcast-replies-heading"><strong>Replies so far</strong></p>' +
     '<ul class="broadcast-replies">' + replies + "</ul>" +
@@ -637,13 +637,8 @@ function renderStudentBroadcast(item) {
 
 function renderStudentGreeting(greeting) {
   const isBlessed = greeting.status === "blessed";
-  const blessingRecipient = greeting.recipient_user_id
-    ? familyMembers.find(function (person) { return person.user_id === greeting.recipient_user_id; })
-    : familyMembers.find(function (person) {
-        return person.role === "parent" && person.relationship === greeting.recipient;
-      });
   const blessing = isBlessed
-    ? '<div class="blessing-response">' + renderGestureMoment(greeting.blessing_gesture, undefined, blessingRecipient && blessingRecipient.relationship) +
+    ? '<div class="blessing-response">' + renderEmojiMoment(greeting.blessing_gesture) +
       '<div class="blessing-preview">' + escapeHTML(greeting.blessing) + "</div></div>"
     : "";
   return '<article class="exchange-item student-active-item" data-greeting-ids="' + escapeHTML(greeting.id) + '">' +
@@ -651,7 +646,7 @@ function renderStudentGreeting(greeting) {
       '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">♡</span>Your greeting · to ' + escapeHTML(greeting.recipient) + "</span>" +
       '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
     "</div>" +
-    renderStudentGestureMoment(greeting.greeting_gesture) +
+    renderEmojiMoment(greeting.greeting_gesture) +
     '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
     '<span class="exchange-status ' + (isBlessed ? "blessed" : "") + '">' + statusText(greeting.status) + "</span>" +
     blessing +
@@ -667,16 +662,15 @@ function renderStudentHistoryCard(greeting) {
   const recipientLabel = greeting.recipient === "All family members" && recipient
     ? "All family · " + recipient.relationship + " " + recipient.display_name
     : greeting.recipient;
-  const relationship = recipient ? recipient.relationship : greeting.recipient;
   return '<article class="exchange-item exchange-item--history is-blessed">' +
     '<div class="exchange-meta">' +
       '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">♡</span>Your greeting · to ' + escapeHTML(recipientLabel) + "</span>" +
       '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
     "</div>" +
-    renderStudentGestureMoment(greeting.greeting_gesture) +
+    renderEmojiMoment(greeting.greeting_gesture) +
     '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
     '<span class="exchange-status blessed">Blessing received</span>' +
-    '<div class="blessing-response">' + renderGestureMoment(greeting.blessing_gesture, undefined, relationship) +
+    '<div class="blessing-response">' + renderEmojiMoment(greeting.blessing_gesture) +
       '<div class="blessing-preview">' + escapeHTML(greeting.blessing) + "</div></div>" +
   "</article>";
 }
@@ -694,9 +688,9 @@ function renderInboxCard(greeting) {
   const blessingForm = greeting.status === "accepted"
     ? '<form class="blessing-form" data-blessing-form="' + escapeHTML(greeting.id) + '">' +
         '<p class="blessing-prompt">What would you like to bless them with?</p>' +
-        '<p class="gesture-field-label">Choose your blessing gesture</p>' +
+        '<p class="gesture-field-label">Choose an image or emoji to go with your blessing</p>' +
         '<div class="gesture-picker" data-gesture-picker="blessing" data-greeting-id="' + escapeHTML(greeting.id) + '">' +
-          renderGesturePicker("blessing", blessingGestureDrafts.get(greeting.id) || "blessing_hand", greeting.id) +
+          renderEmojiPicker("blessing", blessingAssetDrafts.get(greeting.id) || defaultEmojiId("blessing", member), greeting.id) +
         '</div>' +
         '<p class="phrase-label">CHOOSE A SUGGESTION OR WRITE YOUR OWN</p>' +
         '<div class="phrase-chips">' +
@@ -714,7 +708,7 @@ function renderInboxCard(greeting) {
       "</form>"
     : "";
   const sentBlessing = greeting.status === "blessed"
-    ? '<div class="blessing-response">' + renderGestureMoment(greeting.blessing_gesture, undefined, member.relationship) +
+    ? '<div class="blessing-response">' + renderEmojiMoment(greeting.blessing_gesture) +
       '<div class="blessing-sent">' + escapeHTML(greeting.blessing) + "</div></div>"
     : "";
 
@@ -727,7 +721,7 @@ function renderInboxCard(greeting) {
       "</div>" +
       '<span class="status-pill ' + statusClass + '">' + statusText(greeting.status) + "</span>" +
     "</div>" +
-    renderGestureMoment(greeting.greeting_gesture) +
+    renderEmojiMoment(greeting.greeting_gesture) +
     '<p class="inbox-greeting">' + escapeHTML(greeting.greeting) + "</p>" +
     acceptAction + acceptedMessage + blessingForm + sentBlessing +
   "</article>";
@@ -845,7 +839,10 @@ function render() {
 
   const greetingPicker = document.querySelector("#greeting-gesture-options");
   unobserveGestureMoments(greetingPicker);
-  greetingPicker.innerHTML = renderGesturePicker("greeting", selectedGreetingGesture);
+  if (!getEmojiChoices(member, "greeting").some(function (asset) { return asset.id === selectedGreetingAssetId; })) {
+    selectedGreetingAssetId = defaultEmojiId("greeting", member);
+  }
+  greetingPicker.innerHTML = renderEmojiPicker("greeting", selectedGreetingAssetId);
   observeGestureMoments(greetingPicker);
 
   const isStudent = member.role === "student";
@@ -1046,8 +1043,8 @@ async function routeForSession(activeSession) {
     historyRequestVersion += 1;
     inviteCode = "";
     blessingDrafts.clear();
-    blessingGestureDrafts.clear();
-    selectedGreetingGesture = "namaste";
+    blessingAssetDrafts.clear();
+    selectedGreetingAssetId = "";
   }
 
   session = activeSession;
@@ -1098,13 +1095,10 @@ async function routeForSession(activeSession) {
     showScreen("studentGender");
     return;
   }
-  if (member.role === "parent" && (member.relationship === "Uncle" || member.relationship === "Aunt")) {
-    prepareLegacyRelationshipChoice(member.relationship);
-    showScreen("legacyRelationship");
-    return;
-  }
 
   try {
+    await loadEmojiCatalog();
+    if (thisRoute !== routeVersion) return;
     await fetchWorkspaceData();
     if (thisRoute !== routeVersion) return;
     showScreen("app");
@@ -1123,18 +1117,20 @@ function friendlyError(error) {
       (lowerMessage.includes("create_family_with_invite") && lowerMessage.includes("schema cache"))) {
     return "Student gender support needs one safe Supabase update. Run supabase/migrations/20261215_add_student_gender.sql in the SQL Editor, then refresh. Existing family data is preserved.";
   }
-  if (lowerMessage.includes("update_parent_relationship") || lowerMessage.includes("paternal uncle") ||
-      lowerMessage.includes("paternal aunt") || lowerMessage.includes("elder sister") ||
-      lowerMessage.includes("elder brother") ||
+  if (lowerMessage.includes("paternal uncle") || lowerMessage.includes("maternal uncle") ||
+      lowerMessage.includes("paternal aunt") || lowerMessage.includes("maternal aunt") ||
+      lowerMessage.includes("elder sister") || lowerMessage.includes("elder brother") ||
       lowerMessage.includes("family_members_relationship_check") ||
       lowerMessage.includes("greetings_recipient_check") ||
       lowerMessage.includes("choose a valid relation") ||
       lowerMessage.includes("choose a valid family recipient") ||
       lowerMessage.includes("choose mummy, papa, uncle")) {
-    return "The expanded family relations need one safe Supabase update. Run supabase/migrations/20261215_expand_family_relationships.sql in the SQL Editor, then refresh. Existing greetings and blessings are preserved.";
+    return "The simplified family relations need one safe Supabase update. Run supabase/migrations/20261216_simplify_roles_and_emoji_ids.sql in the SQL Editor, then refresh. Existing greetings and blessings are preserved.";
   }
-  if (message.includes("send_greeting_with_gesture") || message.includes("send_blessing_with_gesture") || message.includes("schema cache")) {
-    return "Gesture choices need a one-time Supabase update. Ask the app owner to run supabase/migrations/20261214_add_gesture_choices.sql, then refresh.";
+  if (lowerMessage.includes("valid greeting gesture") || lowerMessage.includes("valid blessing gesture") ||
+      lowerMessage.includes("visual asset id") || lowerMessage.includes("send_greeting_with_gesture") ||
+      lowerMessage.includes("send_blessing_with_gesture") || lowerMessage.includes("schema cache")) {
+    return "The flexible role-emoji IDs need a one-time Supabase update. Run supabase/migrations/20261216_simplify_roles_and_emoji_ids.sql in the SQL Editor, then refresh.";
   }
   if (message.includes("invalid, expired, or already used")) {
     return "This invite code is invalid, expired, or has already been used. Ask your child for a new code.";
@@ -1247,29 +1243,6 @@ document.querySelector("#student-gender-form").addEventListener("submit", async 
 
   await routeForSession(session);
   showToast("Your student profile is ready.");
-});
-
-document.querySelector("#legacy-relationship-form").addEventListener("submit", async function (event) {
-  event.preventDefault();
-  if (!supabaseClient || !session || !session.user) return;
-
-  const form = event.currentTarget;
-  const button = form.querySelector("button[type=submit]");
-  const message = document.querySelector("#legacy-relationship-message");
-  button.disabled = true;
-  setMessage(message, "Saving your relation…");
-
-  const result = await supabaseClient.rpc("update_parent_relationship", {
-    p_relationship: form.elements.relationship.value,
-  });
-  button.disabled = false;
-  if (result.error) {
-    setMessage(message, friendlyError(result.error), true);
-    return;
-  }
-
-  await routeForSession(session);
-  showToast("Your family relation is updated.");
 });
 
 document.querySelector("#join-family-form").addEventListener("submit", async function (event) {
@@ -1397,15 +1370,14 @@ document.querySelector("#signout-button").addEventListener("click", async functi
 });
 
 document.querySelector("#greeting-form").addEventListener("click", function (event) {
-  const choice = event.target.closest("[data-gesture-choice][data-gesture-type='greeting']");
+  const choice = event.target.closest("[data-emoji-id][data-emoji-type='greeting']");
   if (!choice) return;
-  selectedGreetingGesture = choice.dataset.gestureChoice;
+  selectedGreetingAssetId = choice.dataset.emojiId;
   const picker = document.querySelector("#greeting-gesture-options");
   unobserveGestureMoments(picker);
-  picker.innerHTML =
-    renderGesturePicker("greeting", selectedGreetingGesture);
+  picker.innerHTML = renderEmojiPicker("greeting", selectedGreetingAssetId);
   observeGestureMoments(picker);
-  document.querySelector('#greeting-gesture-options [data-gesture-choice="' + CSS.escape(selectedGreetingGesture) + '"]').focus();
+  document.querySelector('#greeting-gesture-options [data-emoji-id="' + CSS.escape(selectedGreetingAssetId) + '"]').focus();
 });
 
 greetingField.addEventListener("input", function () {
@@ -1429,7 +1401,7 @@ document.querySelector("#greeting-form").addEventListener("submit", async functi
   const result = await supabaseClient.rpc("send_greeting_with_gesture", {
     p_recipient: recipient,
     p_greeting: greeting,
-    p_greeting_gesture: selectedGreetingGesture,
+    p_greeting_gesture: selectedGreetingAssetId,
   });
   button.disabled = false;
 
@@ -1447,16 +1419,16 @@ document.querySelector("#greeting-form").addEventListener("submit", async functi
 inboxList.addEventListener("click", async function (event) {
   if (handleHistoryControl(event)) return;
 
-  const gestureChoice = event.target.closest("[data-gesture-choice][data-gesture-type='blessing']");
+  const gestureChoice = event.target.closest("[data-emoji-id][data-emoji-type='blessing']");
   if (gestureChoice) {
     const greetingId = gestureChoice.dataset.greetingId;
-    blessingGestureDrafts.set(greetingId, gestureChoice.dataset.gestureChoice);
+    blessingAssetDrafts.set(greetingId, gestureChoice.dataset.emojiId);
     const picker = gestureChoice.closest("[data-gesture-picker='blessing']");
     if (picker) {
       unobserveGestureMoments(picker);
-      picker.innerHTML = renderGesturePicker("blessing", gestureChoice.dataset.gestureChoice, greetingId);
+      picker.innerHTML = renderEmojiPicker("blessing", gestureChoice.dataset.emojiId, greetingId);
       observeGestureMoments(picker);
-      picker.querySelector('[data-gesture-choice="' + CSS.escape(gestureChoice.dataset.gestureChoice) + '"]').focus();
+      picker.querySelector('[data-emoji-id="' + CSS.escape(gestureChoice.dataset.emojiId) + '"]').focus();
     }
     return;
   }
@@ -1518,7 +1490,7 @@ inboxList.addEventListener("submit", async function (event) {
   const result = await supabaseClient.rpc("send_blessing_with_gesture", {
     p_greeting_id: form.dataset.blessingForm,
     p_blessing: blessing,
-    p_blessing_gesture: blessingGestureDrafts.get(form.dataset.blessingForm) || "blessing_hand",
+    p_blessing_gesture: blessingAssetDrafts.get(form.dataset.blessingForm) || defaultEmojiId("blessing", member),
   });
   if (result.error) {
     showToast(friendlyError(result.error));
@@ -1527,7 +1499,7 @@ inboxList.addEventListener("submit", async function (event) {
   }
 
   blessingDrafts.delete(form.dataset.blessingForm);
-  blessingGestureDrafts.delete(form.dataset.blessingForm);
+  blessingAssetDrafts.delete(form.dataset.blessingForm);
   await refreshWorkspaceData();
   playCelebration(inboxList, "blessing");
   showToast("Your blessing has been sent.");

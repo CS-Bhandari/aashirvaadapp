@@ -79,10 +79,8 @@
                 <option value="" selected disabled>Choose your relation</option>
                 <option value="Mummy">Mummy</option>
                 <option value="Papa">Papa</option>
-                <option value="Paternal Uncle">Paternal Uncle</option>
-                <option value="Maternal Uncle">Maternal Uncle</option>
-                <option value="Paternal Aunt">Paternal Aunt</option>
-                <option value="Maternal Aunt">Maternal Aunt</option>
+                <option value="Uncle">Uncle</option>
+                <option value="Aunt">Aunt</option>
                 <option value="Elder Sister">Elder Sister</option>
                 <option value="Elder Brother">Elder Brother</option>
                 <option value="Guardian">Guardian</option>
@@ -114,18 +112,6 @@
           <p id="student-gender-message" class="screen-message" role="status" hidden></p>
         </section>
 
-        <section id="legacy-relationship-view" class="screen-card" aria-labelledby="legacy-relationship-heading" hidden>
-          <p class="section-label">UPDATE YOUR FAMILY ROLE</p>
-          <h1 id="legacy-relationship-heading">One quick relation update</h1>
-          <p id="legacy-relationship-description" class="panel-description"></p>
-          <form id="legacy-relationship-form" class="student-gender-form">
-            <label class="field-label" for="legacy-relationship-choice">Your relation to the student</label>
-            <select id="legacy-relationship-choice" name="relationship" required></select>
-            <button class="primary-button" type="submit">Save relation and continue</button>
-          </form>
-          <p id="legacy-relationship-message" class="screen-message" role="status" hidden></p>
-        </section>
-
         <section id="app-view" aria-live="polite" hidden>
           <div class="invite-banner" id="invite-banner" hidden>
             <div>
@@ -153,10 +139,8 @@
                   <select id="recipient" name="recipient">
                     <option value="Mummy">Mummy</option>
                     <option value="Papa">Papa</option>
-                    <option value="Paternal Uncle">Paternal Uncle</option>
-                    <option value="Maternal Uncle">Maternal Uncle</option>
-                    <option value="Paternal Aunt">Paternal Aunt</option>
-                    <option value="Maternal Aunt">Maternal Aunt</option>
+                    <option value="Uncle">Uncle</option>
+                    <option value="Aunt">Aunt</option>
                     <option value="Elder Sister">Elder Sister</option>
                     <option value="Elder Brother">Elder Brother</option>
                     <option value="Guardian">Guardian</option>
@@ -164,7 +148,7 @@
                   </select>
 
                   <fieldset class="gesture-fieldset">
-                    <legend class="gesture-field-label">Choose your greeting gesture</legend>
+                    <legend class="gesture-field-label">Choose an image or emoji to go with your greeting</legend>
                     <div id="greeting-gesture-options" class="gesture-picker"></div>
                   </fieldset>
 

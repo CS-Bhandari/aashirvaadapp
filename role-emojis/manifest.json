@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "assets": [
+    { "id": "student_male_01", "role": "student_boy", "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.14 (1).jpeg", "alt": "Student visual 1", "order": 1, "active": true },
+    { "id": "student_male_02", "role": "student_boy", "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.14 (2).jpeg", "alt": "Student visual 2", "order": 2, "active": true },
+    { "id": "student_male_03", "role": "student_boy", "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.14.jpeg", "alt": "Student visual 3", "order": 3, "active": true },
+    { "id": "student_male_04", "role": "student_boy", "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.15.jpeg", "alt": "Student visual 4", "order": 4, "active": true },
+    { "id": "student_male_05", "role": "student_boy", "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.16.jpeg", "alt": "Student visual 5", "order": 5, "active": true },
+    { "id": "student_male_06", "role": "student_boy", "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.17 (1).jpeg", "alt": "Student visual 6", "order": 6, "active": true },
+
+    { "id": "student_female_01", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.17 (2).jpeg", "alt": "Student visual 1", "order": 1, "active": true },
+    { "id": "student_female_02", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.17.jpeg", "alt": "Student visual 2", "order": 2, "active": true },
+    { "id": "student_female_03", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.18 (1).jpeg", "alt": "Student visual 3", "order": 3, "active": true },
+    { "id": "student_female_04", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.18 (2).jpeg", "alt": "Student visual 4", "order": 4, "active": true },
+    { "id": "student_female_05", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.18.jpeg", "alt": "Student visual 5", "order": 5, "active": true },
+    { "id": "student_female_06", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.19 (1).jpeg", "alt": "Student visual 6", "order": 6, "active": true },
+    { "id": "student_female_07", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.19 (2).jpeg", "alt": "Student visual 7", "order": 7, "active": true },
+    { "id": "student_female_08", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.19.jpeg", "alt": "Student visual 8", "order": 8, "active": true },
+
+    { "id": "aunt_01", "role": "aunt", "path": "aunty/blessing.jpg", "alt": "Aunt visual 1", "order": 1, "active": true },
+    { "id": "aunt_02", "role": "aunt", "path": "aunty/care.jpg", "alt": "Aunt visual 2", "order": 2, "active": true },
+    { "id": "aunt_03", "role": "aunt", "path": "aunty/good-job.jpg", "alt": "Aunt visual 3", "order": 3, "active": true },
+    { "id": "aunt_04", "role": "aunt", "path": "aunty/meal-check.jpg", "alt": "Aunt visual 4", "order": 4, "active": true },
+    { "id": "aunt_05", "role": "aunt", "path": "aunty/sleep.jpg", "alt": "Aunt visual 5", "order": 5, "active": true },
+    { "id": "aunt_06", "role": "aunt", "path": "aunty/tease.jpg", "alt": "Aunt visual 6", "order": 6, "active": true },
+
+    { "id": "mummy_01", "role": "mummy", "path": "mummy/are-wah.jpg", "alt": "Mummy visual 1", "order": 1, "active": true },
+    { "id": "mummy_02", "role": "mummy", "path": "mummy/blessing.jpg", "alt": "Mummy visual 2", "order": 2, "active": true },
+    { "id": "mummy_03", "role": "mummy", "path": "mummy/meal-check.jpg", "alt": "Mummy visual 3", "order": 3, "active": true },
+    { "id": "mummy_04", "role": "mummy", "path": "mummy/permission.jpg", "alt": "Mummy visual 4", "order": 4, "active": true },
+    { "id": "mummy_05", "role": "mummy", "path": "mummy/proud.jpg", "alt": "Mummy visual 5", "order": 5, "active": true },
+    { "id": "mummy_06", "role": "mummy", "path": "mummy/sleep.jpg", "alt": "Mummy visual 6", "order": 6, "active": true },
+
+    { "id": "papa_01", "role": "papa", "path": "Papa/blessing.jpg", "alt": "Papa visual 1", "order": 1, "active": true },
+    { "id": "papa_02", "role": "papa", "path": "Papa/keep-it-up.jpg", "alt": "Papa visual 2", "order": 2, "active": true },
+    { "id": "papa_03", "role": "papa", "path": "Papa/permission.jpg", "alt": "Papa visual 3", "order": 3, "active": true },
+    { "id": "papa_04", "role": "papa", "path": "Papa/proud.jpg", "alt": "Papa visual 4", "order": 4, "active": true },
+    { "id": "papa_05", "role": "papa", "path": "Papa/rest.jpg", "alt": "Papa visual 5", "order": 5, "active": true },
+
+    { "id": "uncle_01", "role": "uncle", "path": "uncle/are-wah.jpg", "alt": "Uncle visual 1", "order": 1, "active": true },
+    { "id": "uncle_02", "role": "uncle", "path": "uncle/blessing.jpg", "alt": "Uncle visual 2", "order": 2, "active": true },
+    { "id": "uncle_03", "role": "uncle", "path": "uncle/encourage.jpg", "alt": "Uncle visual 3", "order": 3, "active": true },
+    { "id": "uncle_04", "role": "uncle", "path": "uncle/have-fun.jpg", "alt": "Uncle visual 4", "order": 4, "active": true },
+    { "id": "uncle_05", "role": "uncle", "path": "uncle/permission.jpg", "alt": "Uncle visual 5", "order": 5, "active": true },
+    { "id": "uncle_06", "role": "uncle", "path": "uncle/proud.jpg", "alt": "Uncle visual 6", "order": 6, "active": true },
+
+    { "id": "shared_01", "role": "shared", "path": "../all-the-best.webp", "alt": "Family visual 1", "order": 1, "active": true },
+    { "id": "shared_02", "role": "shared", "path": "../blessing-hand.webp", "alt": "Family visual 2", "order": 2, "active": true },
+    { "id": "shared_03", "role": "shared", "path": "../meal-check-in.webp", "alt": "Family visual 3", "order": 3, "active": true },
+    { "id": "shared_04", "role": "shared", "path": "../namaste.webp", "alt": "Family visual 4", "order": 4, "active": true },
+    { "id": "shared_05", "role": "shared", "path": "../need-permission.webp", "alt": "Family visual 5", "order": 5, "active": true },
+    { "id": "shared_06", "role": "shared", "path": "../pat-on-back.webp", "alt": "Family visual 6", "order": 6, "active": true },
+    { "id": "shared_07", "role": "shared", "path": "../permission-granted.webp", "alt": "Family visual 7", "order": 7, "active": true },
+    { "id": "shared_08", "role": "shared", "path": "../pranam.webp", "alt": "Family visual 8", "order": 8, "active": true },
+    { "id": "shared_09", "role": "shared", "path": "../standing-namaste.webp", "alt": "Family visual 9", "order": 9, "active": true },
+    { "id": "shared_10", "role": "shared", "path": "../warm-hug.webp", "alt": "Family visual 10", "order": 10, "active": true }
+  ]
+}

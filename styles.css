@@ -229,6 +229,8 @@ textarea::placeholder { color: #735a47; }
 .gesture-moment--all_the_best, .gesture-moment--meal_checkin { border-color: #f0cf86; background: radial-gradient(circle at 50% 45%, #fffefa, #fff2cf); }
 .gesture-art { position: relative; z-index: 1; display: block; width: 128px; height: 128px; overflow: visible; filter: drop-shadow(0 4px 3px rgba(104, 64, 37, .12)); }
 .gesture-photo { object-fit: contain; object-position: center bottom; }
+.gesture-photo--catalog { transform-origin: center center; animation: photo-breathe 2.8s ease-in-out infinite; }
+.gesture-moment--catalog { border-color: #e8c38d; background: radial-gradient(circle at 50% 45%, #fffefa, #fff1d9); }
 .gesture-caption { position: relative; z-index: 1; color: #51331f; font-size: 17px; font-weight: 700; line-height: 1.2; text-align: center; }
 .gesture-option .gesture-moment { width: 100px; min-height: 108px; flex: 0 0 100px; padding: 4px; border-radius: 15px; }
 .gesture-option .gesture-art { width: 80px; height: 80px; }
