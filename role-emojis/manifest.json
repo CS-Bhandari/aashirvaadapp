@@ -1,58 +1,581 @@
 {
-  "version": 1,
+  "version": 2,
   "assets": [
-    { "id": "student_male_01", "role": "student_boy", "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.14 (1).jpeg", "alt": "Student visual 1", "order": 1, "active": true },
-    { "id": "student_male_02", "role": "student_boy", "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.14 (2).jpeg", "alt": "Student visual 2", "order": 2, "active": true },
-    { "id": "student_male_03", "role": "student_boy", "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.14.jpeg", "alt": "Student visual 3", "order": 3, "active": true },
-    { "id": "student_male_04", "role": "student_boy", "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.15.jpeg", "alt": "Student visual 4", "order": 4, "active": true },
-    { "id": "student_male_05", "role": "student_boy", "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.16.jpeg", "alt": "Student visual 5", "order": 5, "active": true },
-    { "id": "student_male_06", "role": "student_boy", "path": "student boy/WhatsApp Image 2026-12-15 at 20.33.17 (1).jpeg", "alt": "Student visual 6", "order": 6, "active": true },
-
-    { "id": "student_female_01", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.17 (2).jpeg", "alt": "Student visual 1", "order": 1, "active": true },
-    { "id": "student_female_02", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.17.jpeg", "alt": "Student visual 2", "order": 2, "active": true },
-    { "id": "student_female_03", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.18 (1).jpeg", "alt": "Student visual 3", "order": 3, "active": true },
-    { "id": "student_female_04", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.18 (2).jpeg", "alt": "Student visual 4", "order": 4, "active": true },
-    { "id": "student_female_05", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.18.jpeg", "alt": "Student visual 5", "order": 5, "active": true },
-    { "id": "student_female_06", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.19 (1).jpeg", "alt": "Student visual 6", "order": 6, "active": true },
-    { "id": "student_female_07", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.19 (2).jpeg", "alt": "Student visual 7", "order": 7, "active": true },
-    { "id": "student_female_08", "role": "student_girl", "path": "student girl/WhatsApp Image 2026-12-15 at 20.33.19.jpeg", "alt": "Student visual 8", "order": 8, "active": true },
-
-    { "id": "aunt_01", "role": "aunt", "path": "aunty/blessing.jpg", "alt": "Aunt visual 1", "order": 1, "active": true },
-    { "id": "aunt_02", "role": "aunt", "path": "aunty/care.jpg", "alt": "Aunt visual 2", "order": 2, "active": true },
-    { "id": "aunt_03", "role": "aunt", "path": "aunty/good-job.jpg", "alt": "Aunt visual 3", "order": 3, "active": true },
-    { "id": "aunt_04", "role": "aunt", "path": "aunty/meal-check.jpg", "alt": "Aunt visual 4", "order": 4, "active": true },
-    { "id": "aunt_05", "role": "aunt", "path": "aunty/sleep.jpg", "alt": "Aunt visual 5", "order": 5, "active": true },
-    { "id": "aunt_06", "role": "aunt", "path": "aunty/tease.jpg", "alt": "Aunt visual 6", "order": 6, "active": true },
-
-    { "id": "mummy_01", "role": "mummy", "path": "mummy/are-wah.jpg", "alt": "Mummy visual 1", "order": 1, "active": true },
-    { "id": "mummy_02", "role": "mummy", "path": "mummy/blessing.jpg", "alt": "Mummy visual 2", "order": 2, "active": true },
-    { "id": "mummy_03", "role": "mummy", "path": "mummy/meal-check.jpg", "alt": "Mummy visual 3", "order": 3, "active": true },
-    { "id": "mummy_04", "role": "mummy", "path": "mummy/permission.jpg", "alt": "Mummy visual 4", "order": 4, "active": true },
-    { "id": "mummy_05", "role": "mummy", "path": "mummy/proud.jpg", "alt": "Mummy visual 5", "order": 5, "active": true },
-    { "id": "mummy_06", "role": "mummy", "path": "mummy/sleep.jpg", "alt": "Mummy visual 6", "order": 6, "active": true },
-
-    { "id": "papa_01", "role": "papa", "path": "Papa/blessing.jpg", "alt": "Papa visual 1", "order": 1, "active": true },
-    { "id": "papa_02", "role": "papa", "path": "Papa/keep-it-up.jpg", "alt": "Papa visual 2", "order": 2, "active": true },
-    { "id": "papa_03", "role": "papa", "path": "Papa/permission.jpg", "alt": "Papa visual 3", "order": 3, "active": true },
-    { "id": "papa_04", "role": "papa", "path": "Papa/proud.jpg", "alt": "Papa visual 4", "order": 4, "active": true },
-    { "id": "papa_05", "role": "papa", "path": "Papa/rest.jpg", "alt": "Papa visual 5", "order": 5, "active": true },
-
-    { "id": "uncle_01", "role": "uncle", "path": "uncle/are-wah.jpg", "alt": "Uncle visual 1", "order": 1, "active": true },
-    { "id": "uncle_02", "role": "uncle", "path": "uncle/blessing.jpg", "alt": "Uncle visual 2", "order": 2, "active": true },
-    { "id": "uncle_03", "role": "uncle", "path": "uncle/encourage.jpg", "alt": "Uncle visual 3", "order": 3, "active": true },
-    { "id": "uncle_04", "role": "uncle", "path": "uncle/have-fun.jpg", "alt": "Uncle visual 4", "order": 4, "active": true },
-    { "id": "uncle_05", "role": "uncle", "path": "uncle/permission.jpg", "alt": "Uncle visual 5", "order": 5, "active": true },
-    { "id": "uncle_06", "role": "uncle", "path": "uncle/proud.jpg", "alt": "Uncle visual 6", "order": 6, "active": true },
-
-    { "id": "shared_01", "role": "shared", "path": "../all-the-best.webp", "alt": "Family visual 1", "order": 1, "active": true },
-    { "id": "shared_02", "role": "shared", "path": "../blessing-hand.webp", "alt": "Family visual 2", "order": 2, "active": true },
-    { "id": "shared_03", "role": "shared", "path": "../meal-check-in.webp", "alt": "Family visual 3", "order": 3, "active": true },
-    { "id": "shared_04", "role": "shared", "path": "../namaste.webp", "alt": "Family visual 4", "order": 4, "active": true },
-    { "id": "shared_05", "role": "shared", "path": "../need-permission.webp", "alt": "Family visual 5", "order": 5, "active": true },
-    { "id": "shared_06", "role": "shared", "path": "../pat-on-back.webp", "alt": "Family visual 6", "order": 6, "active": true },
-    { "id": "shared_07", "role": "shared", "path": "../permission-granted.webp", "alt": "Family visual 7", "order": 7, "active": true },
-    { "id": "shared_08", "role": "shared", "path": "../pranam.webp", "alt": "Family visual 8", "order": 8, "active": true },
-    { "id": "shared_09", "role": "shared", "path": "../standing-namaste.webp", "alt": "Family visual 9", "order": 9, "active": true },
-    { "id": "shared_10", "role": "shared", "path": "../warm-hug.webp", "alt": "Family visual 10", "order": 10, "active": true }
+    {
+      "id": "v2_aunt_9df4d549df8f",
+      "role": "aunt",
+      "path": "aunty/WhatsApp Image 2026-12-16 at 11.37.11.jpeg",
+      "alt": "Aunt visual 01",
+      "order": 1,
+      "active": true
+    },
+    {
+      "id": "v2_aunt_64980b1b1166",
+      "role": "aunt",
+      "path": "aunty/WhatsApp Image 2026-12-16 at 11.37.12 (1).jpeg",
+      "alt": "Aunt visual 02",
+      "order": 2,
+      "active": true
+    },
+    {
+      "id": "v2_aunt_fc4e5e3c6dc1",
+      "role": "aunt",
+      "path": "aunty/WhatsApp Image 2026-12-16 at 11.37.12 (2).jpeg",
+      "alt": "Aunt visual 03",
+      "order": 3,
+      "active": true
+    },
+    {
+      "id": "v2_aunt_de96817b60fb",
+      "role": "aunt",
+      "path": "aunty/WhatsApp Image 2026-12-16 at 11.37.12.jpeg",
+      "alt": "Aunt visual 04",
+      "order": 4,
+      "active": true
+    },
+    {
+      "id": "v2_aunt_11f908c34196",
+      "role": "aunt",
+      "path": "aunty/WhatsApp Image 2026-12-16 at 11.37.13 (1).jpeg",
+      "alt": "Aunt visual 05",
+      "order": 5,
+      "active": true
+    },
+    {
+      "id": "v2_aunt_da74e8de6cf5",
+      "role": "aunt",
+      "path": "aunty/WhatsApp Image 2026-12-16 at 11.37.13.jpeg",
+      "alt": "Aunt visual 06",
+      "order": 6,
+      "active": true
+    },
+    {
+      "id": "v2_aunt_400af8e94b9c",
+      "role": "aunt",
+      "path": "aunty/WhatsApp Image 2026-12-16 at 11.37.14 (1).jpeg",
+      "alt": "Aunt visual 07",
+      "order": 7,
+      "active": true
+    },
+    {
+      "id": "v2_aunt_e397eeec4126",
+      "role": "aunt",
+      "path": "aunty/WhatsApp Image 2026-12-16 at 11.37.14 (2).jpeg",
+      "alt": "Aunt visual 08",
+      "order": 8,
+      "active": true
+    },
+    {
+      "id": "v2_aunt_c050bcce39cf",
+      "role": "aunt",
+      "path": "aunty/WhatsApp Image 2026-12-16 at 11.37.14.jpeg",
+      "alt": "Aunt visual 09",
+      "order": 9,
+      "active": true
+    },
+    {
+      "id": "v2_aunt_9b7b1bad04e9",
+      "role": "aunt",
+      "path": "aunty/WhatsApp Image 2026-12-16 at 11.37.15.jpeg",
+      "alt": "Aunt visual 10",
+      "order": 10,
+      "active": true
+    },
+    {
+      "id": "v2_uncle_34c1396cf5be",
+      "role": "uncle",
+      "path": "uncle/WhatsApp Image 2026-12-16 at 11.41.55.jpeg",
+      "alt": "Uncle visual 01",
+      "order": 1,
+      "active": true
+    },
+    {
+      "id": "v2_uncle_ae124606d035",
+      "role": "uncle",
+      "path": "uncle/WhatsApp Image 2026-12-16 at 11.41.56 (1).jpeg",
+      "alt": "Uncle visual 02",
+      "order": 2,
+      "active": true
+    },
+    {
+      "id": "v2_uncle_781b3b8a9ba1",
+      "role": "uncle",
+      "path": "uncle/WhatsApp Image 2026-12-16 at 11.41.56.jpeg",
+      "alt": "Uncle visual 03",
+      "order": 3,
+      "active": true
+    },
+    {
+      "id": "v2_uncle_cc55a6a2bdc6",
+      "role": "uncle",
+      "path": "uncle/WhatsApp Image 2026-12-16 at 11.41.57.jpeg",
+      "alt": "Uncle visual 04",
+      "order": 4,
+      "active": true
+    },
+    {
+      "id": "v2_uncle_dd2238696768",
+      "role": "uncle",
+      "path": "uncle/WhatsApp Image 2026-12-16 at 11.41.58 (1).jpeg",
+      "alt": "Uncle visual 05",
+      "order": 5,
+      "active": true
+    },
+    {
+      "id": "v2_uncle_47a95a17ec81",
+      "role": "uncle",
+      "path": "uncle/WhatsApp Image 2026-12-16 at 11.41.58.jpeg",
+      "alt": "Uncle visual 06",
+      "order": 6,
+      "active": true
+    },
+    {
+      "id": "v2_uncle_44a6fe7160d1",
+      "role": "uncle",
+      "path": "uncle/WhatsApp Image 2026-12-16 at 11.41.59 (1).jpeg",
+      "alt": "Uncle visual 07",
+      "order": 7,
+      "active": true
+    },
+    {
+      "id": "v2_uncle_8a3a0a014db4",
+      "role": "uncle",
+      "path": "uncle/WhatsApp Image 2026-12-16 at 11.41.59 (2).jpeg",
+      "alt": "Uncle visual 08",
+      "order": 8,
+      "active": true
+    },
+    {
+      "id": "v2_uncle_3de3278e03a9",
+      "role": "uncle",
+      "path": "uncle/WhatsApp Image 2026-12-16 at 11.41.59.jpeg",
+      "alt": "Uncle visual 09",
+      "order": 9,
+      "active": true
+    },
+    {
+      "id": "v2_uncle_2bc84a740b38",
+      "role": "uncle",
+      "path": "uncle/WhatsApp Image 2026-12-16 at 11.42.00 (1).jpeg",
+      "alt": "Uncle visual 10",
+      "order": 10,
+      "active": true
+    },
+    {
+      "id": "v2_uncle_7496fb04a765",
+      "role": "uncle",
+      "path": "uncle/WhatsApp Image 2026-12-16 at 11.42.00 (2).jpeg",
+      "alt": "Uncle visual 11",
+      "order": 11,
+      "active": true
+    },
+    {
+      "id": "v2_uncle_9ffa01963aa8",
+      "role": "uncle",
+      "path": "uncle/WhatsApp Image 2026-12-16 at 11.42.00.jpeg",
+      "alt": "Uncle visual 12",
+      "order": 12,
+      "active": true
+    },
+    {
+      "id": "v2_uncle_04759bc7f60a",
+      "role": "uncle",
+      "path": "uncle/WhatsApp Image 2026-12-16 at 11.42.01.jpeg",
+      "alt": "Uncle visual 13",
+      "order": 13,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_81f9ae0cd43e",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.53 (1).jpeg",
+      "alt": "Mummy visual 01",
+      "order": 1,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_febb94ce5b1e",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.53.jpeg",
+      "alt": "Mummy visual 02",
+      "order": 2,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_8d7e2d55559a",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.54 (1).jpeg",
+      "alt": "Mummy visual 03",
+      "order": 3,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_da2a070e226d",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.54.jpeg",
+      "alt": "Mummy visual 04",
+      "order": 4,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_1d276860637b",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.55 (1).jpeg",
+      "alt": "Mummy visual 05",
+      "order": 5,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_2b3d9001551d",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.55.jpeg",
+      "alt": "Mummy visual 06",
+      "order": 6,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_5e5d2c16bc15",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.56 (1).jpeg",
+      "alt": "Mummy visual 07",
+      "order": 7,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_d929ac60f497",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.56.jpeg",
+      "alt": "Mummy visual 08",
+      "order": 8,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_8986429c7af4",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.57 (1).jpeg",
+      "alt": "Mummy visual 09",
+      "order": 9,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_d6bc403d7b35",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.57.jpeg",
+      "alt": "Mummy visual 10",
+      "order": 10,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_5213c32411fc",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.58 (1).jpeg",
+      "alt": "Mummy visual 11",
+      "order": 11,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_724204516185",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.58 (2).jpeg",
+      "alt": "Mummy visual 12",
+      "order": 12,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_8d2106b603f7",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.58.jpeg",
+      "alt": "Mummy visual 13",
+      "order": 13,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_648134c5d0f4",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.59 (1).jpeg",
+      "alt": "Mummy visual 14",
+      "order": 14,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_154dba855909",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.59 (2).jpeg",
+      "alt": "Mummy visual 15",
+      "order": 15,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_10d56c3f2184",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.36.59.jpeg",
+      "alt": "Mummy visual 16",
+      "order": 16,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_4203a6027829",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.37.00 (1).jpeg",
+      "alt": "Mummy visual 17",
+      "order": 17,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_a820d15db2d5",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.37.00 (2).jpeg",
+      "alt": "Mummy visual 18",
+      "order": 18,
+      "active": true
+    },
+    {
+      "id": "v2_mummy_911bade70370",
+      "role": "mummy",
+      "path": "mummy/WhatsApp Image 2026-12-16 at 11.37.00.jpeg",
+      "alt": "Mummy visual 19",
+      "order": 19,
+      "active": true
+    },
+    {
+      "id": "v2_papa_055a28b49f3d",
+      "role": "papa",
+      "path": "papa/WhatsApp Image 2026-12-16 at 11.36.20.jpeg",
+      "alt": "Papa visual 01",
+      "order": 1,
+      "active": true
+    },
+    {
+      "id": "v2_papa_ee6b4bd9853f",
+      "role": "papa",
+      "path": "papa/WhatsApp Image 2026-12-16 at 11.36.21 (1).jpeg",
+      "alt": "Papa visual 02",
+      "order": 2,
+      "active": true
+    },
+    {
+      "id": "v2_papa_27b561732c89",
+      "role": "papa",
+      "path": "papa/WhatsApp Image 2026-12-16 at 11.36.21 (2).jpeg",
+      "alt": "Papa visual 03",
+      "order": 3,
+      "active": true
+    },
+    {
+      "id": "v2_papa_e84266c44ad9",
+      "role": "papa",
+      "path": "papa/WhatsApp Image 2026-12-16 at 11.36.21 (3).jpeg",
+      "alt": "Papa visual 04",
+      "order": 4,
+      "active": true
+    },
+    {
+      "id": "v2_papa_06c509459ce4",
+      "role": "papa",
+      "path": "papa/WhatsApp Image 2026-12-16 at 11.36.21.jpeg",
+      "alt": "Papa visual 05",
+      "order": 5,
+      "active": true
+    },
+    {
+      "id": "v2_papa_f914ca91820d",
+      "role": "papa",
+      "path": "papa/WhatsApp Image 2026-12-16 at 11.36.22 (1).jpeg",
+      "alt": "Papa visual 06",
+      "order": 6,
+      "active": true
+    },
+    {
+      "id": "v2_papa_928d31a23730",
+      "role": "papa",
+      "path": "papa/WhatsApp Image 2026-12-16 at 11.36.22 (2).jpeg",
+      "alt": "Papa visual 07",
+      "order": 7,
+      "active": true
+    },
+    {
+      "id": "v2_papa_9daae5b91ee3",
+      "role": "papa",
+      "path": "papa/WhatsApp Image 2026-12-16 at 11.36.22.jpeg",
+      "alt": "Papa visual 08",
+      "order": 8,
+      "active": true
+    },
+    {
+      "id": "v2_papa_2c8c298df3b5",
+      "role": "papa",
+      "path": "papa/WhatsApp Image 2026-12-16 at 11.36.23 (1).jpeg",
+      "alt": "Papa visual 09",
+      "order": 9,
+      "active": true
+    },
+    {
+      "id": "v2_papa_499d2a2b3f3a",
+      "role": "papa",
+      "path": "papa/WhatsApp Image 2026-12-16 at 11.36.23.jpeg",
+      "alt": "Papa visual 10",
+      "order": 10,
+      "active": true
+    },
+    {
+      "id": "v2_elder_sister_371af5ed6996",
+      "role": "elder_sister",
+      "path": "elder sister/WhatsApp Image 2026-12-16 at 11.49.10 (1).jpeg",
+      "alt": "Elder sister visual 01",
+      "order": 1,
+      "active": true
+    },
+    {
+      "id": "v2_elder_sister_072dd6caa4e0",
+      "role": "elder_sister",
+      "path": "elder sister/WhatsApp Image 2026-12-16 at 11.49.10 (2).jpeg",
+      "alt": "Elder sister visual 02",
+      "order": 2,
+      "active": true
+    },
+    {
+      "id": "v2_elder_sister_8f00ccb9ce63",
+      "role": "elder_sister",
+      "path": "elder sister/WhatsApp Image 2026-12-16 at 11.49.10.jpeg",
+      "alt": "Elder sister visual 03",
+      "order": 3,
+      "active": true
+    },
+    {
+      "id": "v2_elder_sister_9f80a7391072",
+      "role": "elder_sister",
+      "path": "elder sister/WhatsApp Image 2026-12-16 at 11.49.11 (1).jpeg",
+      "alt": "Elder sister visual 04",
+      "order": 4,
+      "active": true
+    },
+    {
+      "id": "v2_elder_sister_d53b425233b3",
+      "role": "elder_sister",
+      "path": "elder sister/WhatsApp Image 2026-12-16 at 11.49.11.jpeg",
+      "alt": "Elder sister visual 05",
+      "order": 5,
+      "active": true
+    },
+    {
+      "id": "v2_elder_sister_cc8ef951c3c0",
+      "role": "elder_sister",
+      "path": "elder sister/WhatsApp Image 2026-12-16 at 11.49.12 (1).jpeg",
+      "alt": "Elder sister visual 06",
+      "order": 6,
+      "active": true
+    },
+    {
+      "id": "v2_elder_sister_8ba3571fc89c",
+      "role": "elder_sister",
+      "path": "elder sister/WhatsApp Image 2026-12-16 at 11.49.12.jpeg",
+      "alt": "Elder sister visual 07",
+      "order": 7,
+      "active": true
+    },
+    {
+      "id": "v2_elder_sister_09782fc5899c",
+      "role": "elder_sister",
+      "path": "elder sister/WhatsApp Image 2026-12-16 at 11.49.13 (1).jpeg",
+      "alt": "Elder sister visual 08",
+      "order": 8,
+      "active": true
+    },
+    {
+      "id": "v2_elder_sister_83a98ce50741",
+      "role": "elder_sister",
+      "path": "elder sister/WhatsApp Image 2026-12-16 at 11.49.13 (2).jpeg",
+      "alt": "Elder sister visual 09",
+      "order": 9,
+      "active": true
+    },
+    {
+      "id": "v2_elder_sister_644f6d60aeb6",
+      "role": "elder_sister",
+      "path": "elder sister/WhatsApp Image 2026-12-16 at 11.49.13.jpeg",
+      "alt": "Elder sister visual 10",
+      "order": 10,
+      "active": true
+    },
+    {
+      "id": "v2_elder_brother_5c4b8cc1c91d",
+      "role": "elder_brother",
+      "path": "elder brother/WhatsApp Image 2026-12-16 at 11.48.59.jpeg",
+      "alt": "Elder brother visual 01",
+      "order": 1,
+      "active": true
+    },
+    {
+      "id": "v2_elder_brother_257e6dde17a6",
+      "role": "elder_brother",
+      "path": "elder brother/WhatsApp Image 2026-12-16 at 11.49.00 (1).jpeg",
+      "alt": "Elder brother visual 02",
+      "order": 2,
+      "active": true
+    },
+    {
+      "id": "v2_elder_brother_eebb48bf69e0",
+      "role": "elder_brother",
+      "path": "elder brother/WhatsApp Image 2026-12-16 at 11.49.00.jpeg",
+      "alt": "Elder brother visual 03",
+      "order": 3,
+      "active": true
+    },
+    {
+      "id": "v2_elder_brother_ac55a59f81cf",
+      "role": "elder_brother",
+      "path": "elder brother/WhatsApp Image 2026-12-16 at 11.49.01 (1).jpeg",
+      "alt": "Elder brother visual 04",
+      "order": 4,
+      "active": true
+    },
+    {
+      "id": "v2_elder_brother_79d1a5380232",
+      "role": "elder_brother",
+      "path": "elder brother/WhatsApp Image 2026-12-16 at 11.49.01.jpeg",
+      "alt": "Elder brother visual 05",
+      "order": 5,
+      "active": true
+    },
+    {
+      "id": "v2_elder_brother_56cb9db691ce",
+      "role": "elder_brother",
+      "path": "elder brother/WhatsApp Image 2026-12-16 at 11.49.02.jpeg",
+      "alt": "Elder brother visual 06",
+      "order": 6,
+      "active": true
+    },
+    {
+      "id": "v2_elder_brother_cdc72e17118c",
+      "role": "elder_brother",
+      "path": "elder brother/WhatsApp Image 2026-12-16 at 11.49.03 (1).jpeg",
+      "alt": "Elder brother visual 07",
+      "order": 7,
+      "active": true
+    },
+    {
+      "id": "v2_elder_brother_cce1e1b83ebf",
+      "role": "elder_brother",
+      "path": "elder brother/WhatsApp Image 2026-12-16 at 11.49.03 (2).jpeg",
+      "alt": "Elder brother visual 08",
+      "order": 8,
+      "active": true
+    },
+    {
+      "id": "v2_elder_brother_8a6921c0bbea",
+      "role": "elder_brother",
+      "path": "elder brother/WhatsApp Image 2026-12-16 at 11.49.03 (3).jpeg",
+      "alt": "Elder brother visual 09",
+      "order": 9,
+      "active": true
+    },
+    {
+      "id": "v2_elder_brother_bd1c2fe332ed",
+      "role": "elder_brother",
+      "path": "elder brother/WhatsApp Image 2026-12-16 at 11.49.03.jpeg",
+      "alt": "Elder brother visual 10",
+      "order": 10,
+      "active": true
+    }
   ]
 }
