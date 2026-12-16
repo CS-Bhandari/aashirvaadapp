@@ -166,16 +166,16 @@ textarea::placeholder { color: #735a47; }
 .gesture-fieldset { min-width: 0; margin: 20px 0 0; padding: 0; border: 0; }
 .gesture-field-label { margin: 0 0 10px; color: var(--ink); font-size: 18px; font-weight: 700; }
 .gesture-picker { min-width: 0; }
-.gesture-options { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.gesture-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .gesture-option {
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 158px;
-  padding: 10px 6px;
+  gap: 12px;
+  min-height: 210px;
+  padding: 14px 10px;
   border: 2px solid var(--soft-border);
   border-radius: 15px;
   background: #fff9ef;
@@ -188,7 +188,7 @@ textarea::placeholder { color: #735a47; }
 .gesture-option:hover { transform: translateY(-2px); border-color: #e87832; background: #fff1df; }
 .gesture-option.is-selected { border-color: var(--green); background: var(--green-pale); box-shadow: 0 0 0 1px var(--green); }
 .gesture-option:focus-visible { outline: 3px solid #bd7a38; outline-offset: 2px; }
-.gesture-option-label { max-width: 100%; font-size: 15px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.gesture-option-label { max-width: 100%; font-size: 17px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .gesture-moment {
   position: relative;
   isolation: isolate;
@@ -228,18 +228,20 @@ textarea::placeholder { color: #735a47; }
 .gesture-photo--catalog { transform-origin: center center; animation: photo-jiggle 2.7s ease-in-out infinite; animation-play-state: paused; }
 .gesture-moment.is-in-view .gesture-photo--catalog,
 .gesture-inline.is-in-view .gesture-photo--catalog { animation-play-state: running; }
-.gesture-option .gesture-moment { width: 100px; min-height: 108px; flex: 0 0 100px; padding: 4px; border-radius: 15px; }
-.gesture-option .gesture-art { width: 80px; height: 80px; }
+.gesture-option .gesture-moment { width: min(100%, 156px); min-height: 168px; flex: 0 1 156px; padding: 7px; border-radius: 17px; }
+.gesture-option .gesture-art { width: min(100%, 132px); height: auto; aspect-ratio: 1; }
 .gesture-art, .gesture-art *, .gesture-moment::before { animation-play-state: paused; }
 .gesture-moment.is-in-view .gesture-art,
 .gesture-moment.is-in-view .gesture-art *,
 .gesture-moment.is-in-view::before { animation-play-state: running; }
 .gesture-option--add { border-style: dashed; border-color: #e87832; background: #fff2df; }
 .gesture-option--add:hover { background: #ffe8ce; }
-.emoji-add-icon { width: 76px; height: 76px; display: grid; place-items: center; border: 3px dashed #e87832; border-radius: 22px; color: #c84931; font-size: 56px; font-weight: 400; line-height: 1; }
+.gesture-option:disabled { cursor: wait; opacity: .72; }
+.gesture-option--add:disabled:hover { transform: none; }
+.emoji-add-icon { width: 100px; height: 100px; display: grid; place-items: center; border: 3px dashed #e87832; border-radius: 24px; color: #c84931; font-size: 68px; font-weight: 400; line-height: 1; }
 .emoji-empty-state { grid-column: 1 / -1; margin: 0; color: #735a47; font-size: 15px; line-height: 1.45; }
 @keyframes gesture-aura { 0%, 100% { transform: translate(-50%, -50%) scale(.9); opacity: .42; } 50% { transform: translate(-50%, -50%) scale(1.08); opacity: .9; } }
-@keyframes photo-jiggle { 0%, 100% { transform: translateY(0) rotate(0deg) scale(1); } 24% { transform: translateY(-1px) rotate(-1deg) scale(1.01); } 50% { transform: translateY(0) rotate(.7deg) scale(1); } 76% { transform: translateY(-.5px) rotate(-.6deg) scale(1.005); } }
+@keyframes photo-jiggle { 0%, 100% { transform: translateY(0) rotate(0deg) scale(1); } 24% { transform: translateY(-3px) rotate(-2deg) scale(1.025); } 50% { transform: translateY(0) rotate(1.5deg) scale(1.01); } 76% { transform: translateY(-1px) rotate(-1.4deg) scale(1.018); } }
 .parent-panel, .inbox-list { position: relative; }
 .celebration-effect { position: absolute; z-index: 4; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .celebration-effect--arrival { inset: -12px; }
@@ -387,7 +389,6 @@ textarea::placeholder { color: #735a47; }
   .workspace { grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); gap: 16px; }
   .role-panel, .connection-card { padding: 24px; }
   .role-panel h1 { font-size: 32px; }
-  .gesture-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 740px) {
@@ -405,6 +406,12 @@ textarea::placeholder { color: #735a47; }
   .family-name { font-size: 20px; }
   .inbox-card { padding: 19px; }
   .inbox-card-head { align-items: flex-start; }
+  .gesture-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gesture-option { min-height: 188px; padding: 10px 7px; }
+  .gesture-option .gesture-moment { width: min(100%, 132px); min-height: 140px; flex-basis: auto; }
+  .gesture-option .gesture-art { width: min(100%, 112px); }
+  .gesture-option-label { font-size: 15px; }
+  .emoji-add-icon { width: 84px; height: 84px; border-radius: 21px; font-size: 58px; }
 }
 
 @media (max-width: 420px) {
@@ -415,12 +422,12 @@ textarea::placeholder { color: #735a47; }
   .inbox-card-head { flex-direction: column; }
   .sender-note { font-size: 14px; }
   .inbox-greeting { font-size: 19px; }
-  .gesture-options { gap: 5px; }
-  .gesture-option { min-height: 136px; padding: 6px 2px; }
-  .gesture-option .gesture-moment { width: 76px; min-height: 84px; flex-basis: 76px; padding: 2px; }
-  .gesture-option .gesture-art { width: 62px; height: 62px; }
-  .gesture-option-label { font-size: 12px; }
-  .emoji-add-icon { width: 58px; height: 58px; border-radius: 18px; font-size: 44px; }
+  .gesture-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .gesture-option { min-height: 172px; padding: 8px 5px; }
+  .gesture-option .gesture-moment { width: min(100%, 116px); min-height: 122px; flex-basis: auto; padding: 5px; }
+  .gesture-option .gesture-art { width: min(100%, 100px); }
+  .gesture-option-label { font-size: 14px; }
+  .emoji-add-icon { width: 72px; height: 72px; border-radius: 18px; font-size: 50px; }
   .blessing-response { gap: 8px; }
   .blessing-response .gesture-moment { width: 100px; min-height: 112px; flex-basis: 100px; }
   .blessing-response .gesture-art { width: 84px; height: 84px; }
@@ -509,7 +516,7 @@ textarea::placeholder { color: #735a47; }
   .setup-option > p { min-height: 0; }
   .invite-banner { align-items: flex-start; flex-direction: column; }
   .invite-actions { justify-content: flex-start; width: 100%; }
-  .gesture-options { gap: 7px; }
+  .gesture-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .gesture-option { flex-direction: column; justify-content: center; gap: 5px; padding: 8px 4px; text-align: center; }
 }
 
