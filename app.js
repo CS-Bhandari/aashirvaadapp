@@ -225,6 +225,20 @@ const roleEmojiFiles = {
     blessing_hand: "uncle/blessing.jpg", pat_back: "uncle/proud.jpg",
     all_the_best: "uncle/encourage.jpg", permission_granted: "uncle/permission.jpg",
   },
+  student_boy: {
+    namaste: "student boy/WhatsApp Image 2026-12-15 at 20.33.14 (2).jpeg",
+    standing_namaste: "student boy/WhatsApp Image 2026-12-15 at 20.33.14 (2).jpeg",
+    pranam: "student boy/WhatsApp Image 2026-12-15 at 20.33.14 (2).jpeg",
+    yes: "student boy/WhatsApp Image 2026-12-15 at 20.33.16.jpeg",
+    need_permission: "student boy/WhatsApp Image 2026-12-15 at 20.33.15.jpeg",
+  },
+  student_girl: {
+    namaste: "student girl/WhatsApp Image 2026-12-15 at 20.33.18.jpeg",
+    standing_namaste: "student girl/WhatsApp Image 2026-12-15 at 20.33.18.jpeg",
+    pranam: "student girl/WhatsApp Image 2026-12-15 at 20.33.18.jpeg",
+    yes: "student girl/WhatsApp Image 2026-12-15 at 20.33.19.jpeg",
+    need_permission: "student girl/WhatsApp Image 2026-12-15 at 20.33.18 (2).jpeg",
+  },
 };
 
 const screens = {
@@ -359,16 +373,26 @@ function prepareLegacyRelationshipChoice(relationship) {
     "Your account is still listed as “" + relationship + "”. Choose the correct side of the family to continue. Your existing greetings and blessings will remain in your history.";
 }
 
-function roleEmojiUrl(gestureKey, relationship) {
+function normalizeStudentEmojiRole(gender) {
+  const value = String(gender || "").trim().toLowerCase();
+  if (value === "male") return "student_boy";
+  if (value === "female") return "student_girl";
+  return "";
+}
+
+function roleEmojiUrl(gestureKey, relationship, studentGender) {
   const role = normalizeEmojiRole(relationship);
-  const file = role && roleEmojiFiles[role] && roleEmojiFiles[role][gestureKey];
+  const relativeFile = role && roleEmojiFiles[role] && roleEmojiFiles[role][gestureKey];
+  const studentRole = normalizeStudentEmojiRole(studentGender);
+  const studentFile = studentRole && roleEmojiFiles[studentRole] && roleEmojiFiles[studentRole][gestureKey];
+  const file = relativeFile || studentFile;
   return file ? new URL(file, roleEmojiBase).href : "";
 }
 
-function renderGestureMoment(gestureKey, showCaption, relationship) {
+function renderGestureMoment(gestureKey, showCaption, relationship, studentGender) {
   if (!Object.prototype.hasOwnProperty.call(gestureDetails, gestureKey)) return "";
   const gesture = gestureDetails[gestureKey];
-  const customImage = roleEmojiUrl(gestureKey, relationship);
+  const customImage = roleEmojiUrl(gestureKey, relationship, studentGender);
   const artwork = customImage
     ? '<img class="gesture-art gesture-photo gesture-photo--role" src="' + customImage + '" alt="" loading="lazy" decoding="async" draggable="false">'
     : gesture.svg;
@@ -377,6 +401,11 @@ function renderGestureMoment(gestureKey, showCaption, relationship) {
     : '<span class="gesture-caption">' + escapeHTML(gesture.label) + "</span>";
   return '<div class="gesture-moment gesture-moment--' + gestureKey + '" role="img" aria-label="' + escapeHTML(gesture.description) + '">' +
     artwork + caption + "</div>";
+}
+
+function renderStudentGestureMoment(gestureKey, showCaption) {
+  const gender = member && member.role === "student" ? member.gender : "";
+  return renderGestureMoment(gestureKey, showCaption, "", gender);
 }
 
 function unobserveGestureMoments(root) {
@@ -435,7 +464,9 @@ function renderGesturePicker(kind, selectedKey, greetingId) {
         ' data-gesture-choice="' + key + '" data-gesture-type="' + kind + '"' +
         (greetingId ? ' data-greeting-id="' + escapeHTML(greetingId) + '"' : '') +
         ' aria-pressed="' + selected + '">' +
-        renderGestureMoment(key, false, kind === "blessing" ? member.relationship : "") +
+        (kind === "blessing"
+          ? renderGestureMoment(key, false, member.relationship)
+          : renderStudentGestureMoment(key, false)) +
         '<span class="gesture-option-label">' + escapeHTML(gesture.label) + '</span>' +
       '</button>';
     }).join("") +
@@ -597,7 +628,7 @@ function renderStudentBroadcast(item) {
       '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">♡</span>Your greeting · to All family members</span>' +
       '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
     "</div>" +
-    renderGestureMoment(greeting.greeting_gesture) +
+    renderStudentGestureMoment(greeting.greeting_gesture) +
     '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
     '<p class="broadcast-replies-heading"><strong>Replies so far</strong></p>' +
     '<ul class="broadcast-replies">' + replies + "</ul>" +
@@ -620,7 +651,7 @@ function renderStudentGreeting(greeting) {
       '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">♡</span>Your greeting · to ' + escapeHTML(greeting.recipient) + "</span>" +
       '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
     "</div>" +
-    renderGestureMoment(greeting.greeting_gesture) +
+    renderStudentGestureMoment(greeting.greeting_gesture) +
     '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
     '<span class="exchange-status ' + (isBlessed ? "blessed" : "") + '">' + statusText(greeting.status) + "</span>" +
     blessing +
@@ -642,7 +673,7 @@ function renderStudentHistoryCard(greeting) {
       '<span class="exchange-sender"><span class="mini-avatar" aria-hidden="true">♡</span>Your greeting · to ' + escapeHTML(recipientLabel) + "</span>" +
       '<time class="exchange-time">' + formatTime(greeting.created_at) + "</time>" +
     "</div>" +
-    renderGestureMoment(greeting.greeting_gesture) +
+    renderStudentGestureMoment(greeting.greeting_gesture) +
     '<p class="exchange-message">' + escapeHTML(greeting.greeting) + "</p>" +
     '<span class="exchange-status blessed">Blessing received</span>' +
     '<div class="blessing-response">' + renderGestureMoment(greeting.blessing_gesture, undefined, relationship) +
