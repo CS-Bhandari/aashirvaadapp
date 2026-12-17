@@ -121,6 +121,7 @@ button:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visi
 .primary-column, .side-column { min-width: 0; }
 .role-panel, .connection-card { padding: 34px; border: 2px solid var(--border); border-radius: 20px; background: var(--card); box-shadow: 0 8px 0 rgba(198, 107, 48, .08); }
 .role-panel { min-height: 450px; }
+.role-panel.parent-panel { min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 
 .section-label {
   margin: 0 0 12px;
@@ -271,7 +272,7 @@ textarea::placeholder { color: #735a47; }
 @keyframes celebration-aura { 0% { opacity: 0; transform: scale(.94); } 20% { opacity: 1; } 100% { opacity: 0; transform: scale(1.025); } }
 @keyframes celebration-spark { 0% { opacity: 0; transform: translateY(8px) scale(.35) rotate(0deg); } 22% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--spark-drift), -58px) scale(.75) rotate(230deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .gesture-photo, .gesture-moment::before, .celebration-effect, .celebration-effect::before, .celebration-spark { animation: none !important; }
+  .gesture-photo, .gesture-moment::before, .empty-state-art, .celebration-effect, .celebration-effect::before, .celebration-spark { animation: none !important; }
 }
 
 .primary-button, .accept-button, .blessing-send {
@@ -295,7 +296,8 @@ textarea::placeholder { color: #735a47; }
 .connection-card .section-label { margin-bottom: 14px; }
 .family-name { margin: 0 0 22px; padding-bottom: 18px; border-bottom: 2px solid var(--soft-border); color: var(--ink); font-size: 23px; font-weight: 700; }
 .family-name span { color: var(--muted); font-size: 16px; font-weight: 400; }
-.exchange-list { position: relative; display: flex; flex-direction: column; gap: 12px; }
+.side-column { display: flex; flex-direction: column; gap: 18px; }
+.exchange-list { position: relative; display: flex; flex-direction: column; gap: 18px; }
 .student-active-blessings { display: grid; gap: 12px; }
 .student-active-heading { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; color: var(--ink); font-size: 20px; }
 .student-active-list { display: flex; flex-direction: column; gap: 12px; }
@@ -311,7 +313,7 @@ textarea::placeholder { color: #735a47; }
 .exchange-item.is-blessed { border-color: #c2d8af; background: #f5faed; }
 .broadcast-replies { display: grid; gap: 9px; margin: 12px 0 0; padding: 12px 12px 12px 30px; border-left: 4px solid #78947a; background: var(--green-pale); color: var(--ink); font-size: 15px; line-height: 1.5; }
 .broadcast-replies li { padding-left: 2px; }
-.broadcast-reply-line { display: flex; align-items: center; gap: 9px; }
+.broadcast-reply-line { display: flex; flex-direction: column; align-items: center; gap: 9px; text-align: center; }
 .broadcast-reply-line > span:last-child { min-width: 0; }
 .broadcast-replies-heading { margin: 14px 0 -5px; color: var(--ink); font-size: 14px; }
 .exchange-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
@@ -320,10 +322,12 @@ textarea::placeholder { color: #735a47; }
 .exchange-time { max-width: 52%; color: #526055; font-size: 14px; line-height: 1.35; text-align: right; overflow-wrap: anywhere; }
 .exchange-message { margin: 0; color: var(--ink); font-size: 18px; line-height: 1.6; overflow-wrap: anywhere; }
 .exchange-item > .gesture-moment,
-.inbox-card > .gesture-moment { margin: 0 0 10px; }
-.blessing-response { display: flex; align-items: center; gap: 11px; margin-top: 12px; }
+.inbox-card > .gesture-moment { margin: 0 auto 10px; }
+.blessing-response { display: flex; flex-direction: column; align-items: center; gap: 11px; margin-top: 12px; }
 .blessing-response .gesture-moment { width: 100px; min-height: 112px; flex-basis: 100px; }
 .blessing-response .gesture-art { width: 80px; height: 80px; }
+.blessing-response .blessing-preview,
+.blessing-response .blessing-sent { width: 100%; flex: 0 0 auto; }
 .exchange-status { display: inline-flex; align-items: center; gap: 7px; margin-top: 11px; color: #394f3d; font-size: 16px; font-weight: 700; }
 .exchange-status::before { width: 8px; height: 8px; border-radius: 50%; background: #bd7a38; content: ''; }
 .exchange-status.blessed::before { background: #47784c; }
@@ -341,6 +345,10 @@ textarea::placeholder { color: #735a47; }
 .caught-up-message::before { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: #e0ecdd; color: #365d3d; font-size: 23px; font-weight: 700; content: '✓'; }
 .caught-up-message strong { color: #4a3922; font-size: 22px; }
 .caught-up-message span { max-width: 430px; color: var(--muted); font-size: 18px; line-height: 1.5; }
+.caught-up-message--illustration { display: block; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.caught-up-message--illustration::before { display: none; }
+.empty-state-art { display: block; width: min(100%, 520px); max-height: 580px; height: auto; margin: 0 auto; object-fit: contain; border: 2px solid #f0d4af; border-radius: 20px; background: #fffefa; box-shadow: 0 7px 0 rgba(198, 107, 48, .09), 0 14px 26px rgba(167, 93, 42, .12); transform-origin: center; animation: photo-jiggle 3.2s ease-in-out infinite; animation-play-state: paused; }
+.empty-state-art.is-in-view { animation-play-state: running; }
 .inbox-history { margin-top: 22px; border: 2px solid var(--soft-border); border-radius: 15px; background: #fffefa; box-shadow: 0 4px 0 rgba(198, 107, 48, .06); }
 .inbox-history summary { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; color: var(--ink); font-size: 19px; font-weight: 700; cursor: pointer; list-style: none; }
 .inbox-history summary::-webkit-details-marker { display: none; }
@@ -454,7 +462,7 @@ textarea::placeholder { color: #735a47; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
-  .gesture-photo, .gesture-moment::before,
+  .gesture-photo, .gesture-moment::before, .empty-state-art,
   .celebration-effect::before, .celebration-spark, .student-active-item.is-blessing-complete { animation: none !important; }
   .celebration-effect { display: none !important; }
 }

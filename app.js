@@ -451,7 +451,7 @@ function renderEmojiMark(assetId) {
 
 function unobserveGestureMoments(root) {
   if (!root) return;
-  root.querySelectorAll(".gesture-moment, .gesture-inline").forEach(function (moment) {
+  root.querySelectorAll(".gesture-moment, .gesture-inline, .empty-state-art").forEach(function (moment) {
     if (gestureObserver) gestureObserver.unobserve(moment);
     moment.classList.remove("is-in-view");
   });
@@ -459,7 +459,7 @@ function unobserveGestureMoments(root) {
 
 function observeGestureMoments(root) {
   if (!root) return;
-  const moments = root.querySelectorAll(".gesture-moment, .gesture-inline");
+  const moments = root.querySelectorAll(".gesture-moment, .gesture-inline, .empty-state-art");
   if (!("IntersectionObserver" in window)) {
     moments.forEach(function (moment) { moment.classList.add("is-in-view"); });
     return;
@@ -876,9 +876,9 @@ function render() {
       ? (needsResponse.length > 1
           ? '<p class="queue-note">' + needsResponse.length + ' greetings waiting · shown one at a time</p>'
           : "") + renderInboxCard(needsResponse[0])
-      : historyTotal
-        ? '<div class="inbox-empty caught-up-message"><strong>You’re all caught up</strong><span>Every greeting has received a response. New greetings will appear here.</span></div>'
-        : '<div class="inbox-empty caught-up-message"><strong>No greetings yet</strong><span>When your child sends a greeting, it will appear here.</span></div>';
+      : '<div class="inbox-empty caught-up-message caught-up-message--illustration">' +
+          '<img class="empty-state-art" src="assets/empty-message.jpeg" alt="Aaj ke message samapt hue" loading="eager" decoding="async">' +
+        '</div>';
 
     inboxList.innerHTML =
       '<section class="inbox-queue" aria-labelledby="inbox-queue-heading">' +
