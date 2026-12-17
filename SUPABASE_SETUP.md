@@ -17,8 +17,11 @@ If they have not already been applied, run these migrations in the Supabase **SQ
 3. `supabase/migrations/20261216_simplify_roles_and_emoji_ids.sql`
 4. `supabase/migrations/20261216120000_remove_guardian_and_limit_text.sql`
 5. `supabase/migrations/20261216130000_refresh_role_emojis_and_reset_history.sql`
+6. `supabase/migrations/20261216140000_add_student_custom_emoji_uploads.sql`
+7. `supabase/migrations/20261216150000_enable_relative_custom_images_and_optional_text.sql`
+8. `supabase/migrations/20261217100000_allow_image_only_messages.sql`
 
-If migrations 1–4 are already applied, run only migration 5. Do not rerun an older family-relations or gesture migration after migrations 3 or 4, because it restores removed roles and gesture-name allowlists.
+If migrations 1–4 are already applied, run migration 5 once, then migrations 6, 7, and 8. If migrations 1–5 are already applied, run migrations 6, 7, and 8. If migration 6 is already applied, run migrations 7 and 8. If migrations 6 and 7 are already applied, run only migration 8. Do not rerun migration 5: it permanently clears greeting and blessing history. Do not rerun an older family-relations or gesture migration after migrations 3 or 4, because it restores removed roles and gesture-name allowlists.
 
 Migration 3 combines saved Paternal/Maternal Uncle relations into Uncle and Paternal/Maternal Aunt relations into Aunt, updates matching greeting recipient labels, and preserves greeting/blessing text and history. It also removes the database's fixed gesture-name allowlists. New messages store an opaque visual asset ID in the existing gesture columns; they do not map an image to a specific phrase or gesture meaning.
 
@@ -28,13 +31,21 @@ Migration 5 intentionally deletes **every row** from `public.greetings`, includi
 
 The delete is permanent. Run migration 5 only after confirming that you want all greeting and blessing history cleared. Do not run it on a different or empty project.
 
+If migrations 1–5 have already been applied, run migration 6, followed by migration 7. Migration 6 does not clear or alter greeting history. It creates a private Storage bucket and family-scoped access policies for student-uploaded images.
+
+Migration 7 extends the private upload flow to connected relatives, stores each upload under the relative’s role, and makes greeting/blessing text optional when an image is selected. An empty text and no image is still rejected. Migration 7 preserves existing messages and uploaded images.
+
+Migration 8 updates the `greetings_greeting_check` and `greetings_blessing_check` table constraints so image-only messages accepted by the send functions are also accepted by PostgreSQL. It preserves existing messages and pending greetings; pending blessings remain `NULL`. It still rejects a greeting or sent blessing that has neither text nor an image. Apply this migration in the existing Supabase project after migration 7.
+
 Do not run the migration against a different or empty database: it expects the existing Aashirvaad tables and protected function definitions.
 
 Keep the `private` database schema out of the Data API's exposed schemas. The browser calls small functions in `public`; those functions call the protected routines in `private`.
 
-Emoji/image choices are independent visual components; no image is mapped to greeting or blessing text. `app.js` loads only active role entries from `role-emojis/manifest.json` (student gender or relative relationship), with no shared gallery or legacy emoji fallback. It stores the selected unique `id` in the existing `greeting_gesture` or `blessing_gesture` column while keeping message text separate. IDs use `v2_<role>_<12 lowercase hex characters>` derived from the exact relative file path, so adding another image does not change existing IDs. To add an image later, put it in the correct role folder and add a unique manifest row with that role, exact relative path, ID in this format, and order. Set `active` to `false` to hide it from new pickers while preserving its file for any records that still reference it. No SQL change is needed for future catalog additions or removals.
+Emoji/image choices are independent visual components; no image is mapped to greeting or blessing text. `app.js` loads active role entries from `role-emojis/manifest.json` (student gender or relative relationship), with no shared gallery or legacy emoji fallback. It stores the selected unique `id` in the existing `greeting_gesture` or `blessing_gesture` column while keeping message text separate. Static IDs use `v2_<role>_<12 lowercase hex characters>` derived from the exact relative file path, so adding another image does not change existing IDs. To add a static image later, put it in the correct role folder and add a unique manifest row with that role, exact relative path, ID in this format, and order. Set `active` to `false` to hide it from new pickers while preserving its file for any records that still reference it.
 
-The supplied `student boy` and `student girl` folders currently contain no image files. Students can still send text-only greetings; their picker shows the **Add custom emoji** placeholder. The placeholder only explains that uploads will come later; image uploads are not implemented yet.
+The student and relative pickers’ **Add custom emoji** tile opens the device’s normal image chooser (desktop file picker or mobile photo/file picker). It accepts JPEG, PNG, WebP, and GIF files up to 5 MB. The image is uploaded to the private `family-custom-emojis` bucket and gets a random stable ID containing the uploader’s role. The `custom_emoji_assets` table stores the ID, family, owner, role, and storage path. The greeting or blessing stores only that ID in its existing gesture column. Other members of the same family load the asset metadata and receive a short-lived signed image URL, so the selected image stays visible in greetings, blessings, and history. Bucket objects are private; storage and table RLS restrict access to the family and validate the uploader’s role. The account-deletion Edge Function removes a user’s uploaded files before deleting their Auth account.
+
+Either message text or an image is required for a greeting or blessing. Text may be left empty when an image is selected; the existing 100-character limit still applies when text is entered.
 
 Students can read all greetings in their family. A family member can read, accept, and bless greetings addressed to their selected relation. A greeting addressed to **All family members** gives each connected relative their own response, so each can accept it and send an individual blessing. Sending, accepting, and blessing use database functions that enforce these rules.
 
@@ -63,13 +74,13 @@ If you will also test with a local web server, add that exact local address to t
 
 ## 5. Publish the updated frontend
 
-Apply any missing migrations first, ending with `supabase/migrations/20261216130000_refresh_role_emojis_and_reset_history.sql`. Then publish `index.html`, `styles.css`, `app.js`, `role-emojis/manifest.json`, every image file referenced by that manifest, the migrations, `supabase/config.toml`, `supabase/functions/delete-account/index.ts`, and this setup guide to the repository's `main` branch. GitHub Pages serves the frontend; the Edge Function must also be deployed separately in Supabase. Keep the existing `supabase-config.js` project settings unchanged. Do not publish the removed root-level legacy `.webp` images or `role-emojis-zipped.zip`.
+Apply only the migrations missing from the existing project. In particular, if migrations 1–7 are already applied, run migration 8 only; do not rerun migration 5. Then publish `index.html`, `styles.css`, `app.js`, `assets/aashirvaad-logo.png`, `role-emojis/manifest.json`, every image file referenced by that manifest (including the `student boy` and `student girl` folders), the migrations, `supabase/config.toml`, `supabase/functions/delete-account/index.ts`, and this setup guide to the repository's `main` branch. GitHub Pages serves the frontend; the Edge Function must also be deployed separately in Supabase. Keep the existing `supabase-config.js` project settings unchanged. Do not publish the removed root-level legacy `.webp` images or `role-emojis-zipped.zip`.
 
 ## 6. Deploy account deletion
 
 Account deletion uses a Supabase Edge Function because the Auth admin delete operation must run on a trusted server. The browser sends the current user's session token; the function validates that token and deletes only that signed-in account. Its database records are removed through the existing `ON DELETE CASCADE` relationships. Deleting a student account removes that family and disconnects relatives; it does not delete relatives' separate sign-in accounts.
 
-After publishing the frontend files, deploy `supabase/functions/delete-account/index.ts` as an Edge Function named `delete-account` in the same Supabase project. In the Supabase Dashboard, open **Edge Functions**, create the function, paste the file contents into its editor, and deploy it. See the [Supabase Dashboard quickstart](https://supabase.com/docs/guides/functions/quickstart-dashboard) for the dashboard steps.
+After publishing the frontend files and applying the required migrations, deploy `supabase/functions/delete-account/index.ts` as an Edge Function named `delete-account` in the same Supabase project. This version also removes private custom emoji files owned by the account being deleted. In the Supabase Dashboard, open **Edge Functions**, update the existing function’s code, and deploy it. See the [Supabase Dashboard quickstart](https://supabase.com/docs/guides/functions/quickstart-dashboard) for the dashboard steps.
 
 This function checks the bearer token itself with Supabase Auth, so turn off **Verify JWT** for this function in its Dashboard settings. The same setting is recorded in `supabase/config.toml` for CLI deployments. It uses Supabase's injected publishable and secret keys; never copy a secret or service-role key into `supabase-config.js` or the browser code.
 
